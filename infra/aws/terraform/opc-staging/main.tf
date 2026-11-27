@@ -210,9 +210,7 @@ module "tc-plus-staging" {
   site_domain     = "tctalent-test.org"
   container_image = "164804461258.dkr.ecr.eu-west-2.amazonaws.com/tc-core:tc-server-staging"
   container_port  = 8080
-  # Held at 0 during the TBB-to-OPC staging database cutover. Set back to 1
-  # after the restore is verified and public access is off.
-  ecs_tasks_count = 0
+  ecs_tasks_count = 1
   fargate_cpu     = 512
   fargate_memory  = 2048
 
@@ -273,8 +271,7 @@ module "tc-plus-staging" {
   sf_base_login_url                     = "https://test.salesforce.com/"
   spring_client_url                     = "-" # todo: confirm if used/needed
   # Empty URL: parameters.tf sets SPRING_DATASOURCE_URL from this stack's RDS
-  # endpoint and the tcplus database. The task definition copies SSM values at
-  # plan time, so apply the parameter once, then apply the task definition.
+  # endpoint and the tcplus database.
   spring_datasource_url           = ""
   spring_datasource_username      = "tctalent"
   spring_db_pool_max              = "50"
