@@ -73,15 +73,3 @@ The per-journey JSON matches the existing tests' shape:
 
 (The JSON above is a schema example, not a measured result.)
 
-## Required verification after merge
-
-1. Confirm staging deployment completion, service health, and expected SHA
-   using the existing foundation workflows (Tickets 1-4).
-2. Confirm the dedicated account and both fixtures are still accessible.
-3. Run the fixture/metric checks and both measured journeys on staging.
-4. Confirm **three completed runs** and a non-null median for each journey.
-5. Check important API timings and failure arrays in attached JSON files.
-6. Verify existing Candidate Search and Jobs journeys still work.
-
-Do not add S3 persistence, baseline comparison, regression classification,
-release gates, or the canonical result schema from later roadmap tickets here.
