@@ -10,11 +10,16 @@
     "perf:smoke": "playwright test tests/infrastructure --project=chromium --no-deps",
     "perf:warmup": "playwright test tests/warmup --project=warmup",
     "perf:test": "playwright test tests/journeys --project=chromium",
+    "perf:test:result": "tsx support/prepare-result.ts && playwright test tests/journeys --project=chromium --config=playwright.results.config.ts",
+    "perf:result:check": "npm run perf:result:typecheck && tsx --test contract-tests/performance-result.test.ts contract-tests/performance-result-reporter.test.ts",
     "perf:list": "playwright test tests/journeys --project=chromium --list",
-    "perf:install": "playwright install chromium"
+    "perf:install": "playwright install chromium",
+    "perf:result:typecheck": "tsc --project tsconfig.performance-results.json"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
-    "@types/node": "20.19.43"
+    "@types/node": "20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "5.8.3"
   }
 }
