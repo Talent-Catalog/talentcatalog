@@ -18,6 +18,8 @@ import {writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import {median} from './candidate-search-metrics';
+import {attachJourneyResult, performanceJourney} from '../../../support/journey-result';
+import type {MeasuredRun} from '../../../support/measurement-types';
 
 const REPEATS = 3;
 const SEARCH_KEYWORD = 'engineer';
@@ -27,34 +29,6 @@ const WAIT_MS = 45_000;
 test.use({
   storageState: resolve(__dirname, '../../../.auth/perf-user.json'),
 });
-
-type ApiTiming = {
-  method: string;
-  path: string;
-  status: number;
-  durationMs: number;
-};
-
-type HttpFailure = {
-  method: string;
-  path: string;
-  status?: number;
-  error?: string;
-};
-
-type IncompleteApiTiming = {
-  method: string;
-  path: string;
-  reason: 'still-pending' | 'timing-unavailable';
-};
-
-type MeasuredRun = {
-  repetition: number;
-  durationMs: number | null;
-  apiTimings: ApiTiming[];
-  httpFailures: HttpFailure[];
-  incompleteApiTimings: IncompleteApiTiming[];
-};
 
 // Keep only the path; do not expose URL query parameters in results.
 function pathOf(url: string): string {
@@ -168,7 +142,8 @@ async function prepareSearchState(page: Page): Promise<void> {
   ).toBeVisible({timeout: WAIT_MS});
 }
 
-test('Candidate Search performance journey', async ({page}, testInfo) => {
+test('Candidate Search performance journey',
+    {annotation: performanceJourney('candidate-search', REPEATS)}, async ({page}, testInfo) => {
   test.setTimeout(240_000);
 
   const runs: MeasuredRun[] = [];
@@ -445,6 +420,8 @@ test('Candidate Search performance journey', async ({page}, testInfo) => {
       path: file,
       contentType: 'application/json',
     });
+
+    await attachJourneyResult(testInfo, 'candidate-search', REPEATS, runs);
 
     console.log(
         'Candidate Search median: ' +

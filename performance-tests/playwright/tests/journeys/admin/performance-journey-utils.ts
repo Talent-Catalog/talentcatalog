@@ -17,37 +17,12 @@
 import {type Page, type Request, type Response, type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 import {median} from './candidate-search-metrics';
+import {attachJourneyResult as attachStandardJourneyResult} from '../../../support/journey-result';
+import type {MeasuredRun} from '../../../support/measurement-types';
+export type {ApiTiming, HttpFailure, IncompleteApiTiming, MeasuredRun} from '../../../support/measurement-types';
 
 export const REPEATS = 3;
 export const WAIT_MS = 45_000;
-
-export type ApiTiming = {
-  method: string;
-  path: string;
-  status: number;
-  durationMs: number;
-};
-
-export type HttpFailure = {
-  method: string;
-  path: string;
-  status?: number;
-  error?: string;
-};
-
-export type IncompleteApiTiming = {
-  method: string;
-  path: string;
-  reason: 'still-pending' | 'timing-unavailable';
-};
-
-export type MeasuredRun = {
-  repetition: number;
-  durationMs: number | null;
-  apiTimings: ApiTiming[];
-  httpFailures: HttpFailure[];
-  incompleteApiTimings: IncompleteApiTiming[];
-};
 
 export type RequiredApi = {method: string; path: string};
 
@@ -317,5 +292,6 @@ export async function attachJourneyResult(
     path: file,
     contentType: 'application/json',
   });
+  await attachStandardJourneyResult(testInfo, journey, REPEATS, runs);
   console.log(`${journey} median: ${medianDurationMs ?? 'incomplete'} ms`);
 }

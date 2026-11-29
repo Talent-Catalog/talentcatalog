@@ -20,6 +20,8 @@ import {resolve} from 'node:path';
 import {performance} from 'node:perf_hooks';
 
 import {median} from './candidate-search-metrics';
+import {attachJourneyResult, performanceJourney} from '../../../support/journey-result';
+import type {MeasuredRun} from '../../../support/measurement-types';
 import {
   isImportantJobsApi,
   type JobsFixture,
@@ -44,34 +46,6 @@ const JOB_HEADER_SELECTOR =
 test.use({
   storageState: resolve(__dirname, '../../../.auth/perf-user.json'),
 });
-
-type ApiTiming = {
-  method: string;
-  path: string;
-  status: number;
-  durationMs: number;
-};
-
-type HttpFailure = {
-  method: string;
-  path: string;
-  status?: number;
-  error?: string;
-};
-
-type IncompleteApiTiming = {
-  method: string;
-  path: string;
-  reason: 'still-pending' | 'timing-unavailable';
-};
-
-type MeasuredRun = {
-  repetition: number;
-  durationMs: number | null;
-  apiTimings: ApiTiming[];
-  httpFailures: HttpFailure[];
-  incompleteApiTimings: IncompleteApiTiming[];
-};
 
 const pathOf = (url: string): string => new URL(url).pathname;
 
@@ -550,7 +524,8 @@ async function measureJobsJourney(
  * Three measured repetitions and a median.
  * Export partial data even if a repetition fails.
  */
-test('Jobs performance journey', async ({page}, testInfo) => {
+test('Jobs performance journey',
+    {annotation: performanceJourney('jobs', REPEATS)}, async ({page}, testInfo) => {
   test.setTimeout(360_000);
 
   const runs: MeasuredRun[] = [];
@@ -619,6 +594,8 @@ test('Jobs performance journey', async ({page}, testInfo) => {
           contentType: 'application/json',
         }
     );
+
+    await attachJourneyResult(testInfo, 'jobs', REPEATS, runs);
 
     console.log(
         `Jobs median: ${result.medianDurationMs ?? 'incomplete'} ms`
