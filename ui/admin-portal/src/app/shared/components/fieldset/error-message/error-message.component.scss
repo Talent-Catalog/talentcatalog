@@ -1,5 +1,5 @@
-@import '../../../../../scss/color-mixins';
-@import '../../../../../scss/typography-mixins';
+@use '../../../../../scss/color-mixins' as *;
+@use '../../../../../scss/typography-mixins' as *;
 
 .form-error {
   @include text-color-error;

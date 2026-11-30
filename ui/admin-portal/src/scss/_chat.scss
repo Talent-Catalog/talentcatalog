@@ -14,7 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/variables";
+@use "sass:color";
+@use "src/scss/variables" as *;
 
 #posts {
   overflow: scroll;
@@ -22,7 +23,7 @@
 }
 
 .post {
-  background-color: fade-out($accent1, 0.8);
+  background-color: color.adjust($accent1, $alpha: -0.8);
   background-image: var(--bs-gradient);
   color: $dark;
   margin: 0.2em;

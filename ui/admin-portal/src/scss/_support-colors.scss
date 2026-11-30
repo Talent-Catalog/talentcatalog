@@ -135,8 +135,10 @@ body {
 }
 */
 
+@use "sass:map";
+
 @function color($category, $shade: 500) {
-  @return map-get(map-get($colors, $category), $shade);
+  @return map.get(map.get($colors, $category), $shade);
 }
 
 

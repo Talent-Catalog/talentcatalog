@@ -1,6 +1,6 @@
-@import '../../../../scss/color-mixins';
-@import '../../../../scss/support-colors';
-@import '../../../../scss/typography-mixins';
+@use '../../../../scss/color-mixins' as *;
+@use '../../../../scss/support-colors' as *;
+@use '../../../../scss/typography-mixins' as *;
 
 .form-textarea {
   @include paragraph-md;

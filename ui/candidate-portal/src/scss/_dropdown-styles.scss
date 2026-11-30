@@ -14,7 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "./color-mixins";
+@forward "./color-mixins";
+@use "./color-mixins" as *;
 
 @mixin dropdown-styles {
   .dropdown-menu.show {

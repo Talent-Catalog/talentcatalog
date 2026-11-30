@@ -1,5 +1,6 @@
-@import './support-colors';
-@import './color-mixins';
+@forward './color-mixins';
+@use './support-colors' as *;
+@use './color-mixins' as *;
 
 // =====================
 // Text Color Classes

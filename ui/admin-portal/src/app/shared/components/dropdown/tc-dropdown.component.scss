@@ -1,5 +1,5 @@
-@import '../../../../scss/color-mixins';
-@import '../../../../scss/dropdown-styles';
+@use '../../../../scss/color-mixins' as *;
+@use '../../../../scss/dropdown-styles' as *;
 
 .tc-dropdown {
   [ngbDropdownToggle] {

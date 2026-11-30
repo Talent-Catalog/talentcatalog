@@ -15,29 +15,27 @@
  */
 
 /* You can add global styles to this file, and also import other style files */
-@import "scss/typography";
-@import "scss/nav";
-@import "scss/btn";
-@import "scss/overrides";
-@import "scss/chat";
-@import "scss/component/ngb-datepicker";
-@import "scss/component/ng-select";
-
-@import "scss/rtl";
+@use "bootstrap/scss/bootstrap";
+@use "scss/typography" as *;
+@use "scss/nav" as *;
+@use "scss/btn" as *;
+@use "scss/overrides" as *;
+@use "scss/chat" as *;
+@use "scss/component/ngb-datepicker" as *;
+@use "scss/component/ng-select" as *;
+@use "scss/rtl" as *;
 
 /* Component specific styles */
-@import "scss/component/registration-step";
+@use "scss/component/registration-step" as *;
 
+/* Font Awesome */
+@use '@fortawesome/fontawesome-free/scss/fontawesome' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/brands' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/solid' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/regular' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
 @import "@ng-select/ng-select/themes/default.theme.css";
 @import "quill/dist/quill.snow.css";
 @import 'quill/dist/quill.bubble.css';
-
-/* Font Awesome */
-$fa-font-path: "@fortawesome/fontawesome-free/webfonts";
-@import '@fortawesome/fontawesome-free/scss/fontawesome.scss';
-@import '@fortawesome/fontawesome-free/scss/brands.scss';
-@import '@fortawesome/fontawesome-free/scss/solid.scss';
-@import '@fortawesome/fontawesome-free/scss/regular.scss';
 
 
 // Card specific

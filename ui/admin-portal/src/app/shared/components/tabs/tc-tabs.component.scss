@@ -1,5 +1,5 @@
-@import 'src/scss/color-mixins';
-@import 'src/scss/support-colors';
+@use 'src/scss/color-mixins' as *;
+@use 'src/scss/support-colors' as *;
 
 .nav.nav-tabs {
   border-bottom: 1px solid;

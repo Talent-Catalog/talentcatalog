@@ -1,4 +1,5 @@
-@import "../scss/typography-mixins";
+@forward "../scss/typography-mixins";
+@use "../scss/typography-mixins" as *;
 
 // =====================
 // Paragraph

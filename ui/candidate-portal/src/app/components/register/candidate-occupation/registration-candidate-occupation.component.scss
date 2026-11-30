@@ -14,7 +14,7 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "../../../../scss/color-mixins";
+@use "../../../../scss/color-mixins" as *;
 
 .occupation-row-content {
   padding: 0.5rem 0.75rem;

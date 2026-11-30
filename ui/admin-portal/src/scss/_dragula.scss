@@ -18,7 +18,8 @@
  * Dragula.css - copied from https://github.com/valor-software/ng2-dragula
  */
 
-@import "./_color-mixins.scss";
+@use "./_color-mixins" as *;
+@use "src/scss/variables" as *;
 
 .dragula-field {
   @include background-color-light;

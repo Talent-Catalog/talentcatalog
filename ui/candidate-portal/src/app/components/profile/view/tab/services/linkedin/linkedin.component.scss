@@ -1,4 +1,4 @@
-@import "bootstrap/scss/bootstrap.scss";
+@use "bootstrap/scss/bootstrap" as *;
 
 .service-title {
   padding: 2rem;
@@ -28,6 +28,6 @@ img {
   }
 }
 
-a, h5 {
+a, h5, .h5 {
   font-weight: bold;
 }

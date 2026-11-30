@@ -1,4 +1,4 @@
-@import '../../../../scss/color-mixins';
+@use '../../../../scss/color-mixins' as *;
 .fieldset {
   display: flex;
   flex-direction: column;
