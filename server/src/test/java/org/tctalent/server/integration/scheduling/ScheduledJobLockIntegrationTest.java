@@ -17,22 +17,19 @@
 package org.tctalent.server.integration.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.sql.Timestamp;
-import java.time.Duration;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CountDownLatch;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import net.javacrumbs.shedlock.core.LockProvider;
 import net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider;
 import org.junit.jupiter.api.AfterEach;
@@ -49,18 +46,24 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.util.ClassUtils;
 import org.tctalent.server.casi.core.scheduler.ResourceExpiryScheduler;
+import org.tctalent.server.casi.domain.model.ResourceStatus;
+import org.tctalent.server.casi.domain.model.ResourceType;
+import org.tctalent.server.casi.domain.model.ServiceCode;
+import org.tctalent.server.casi.domain.model.ServiceProvider;
+import org.tctalent.server.casi.domain.persistence.ServiceResourceEntity;
 import org.tctalent.server.casi.domain.persistence.ServiceResourceRepository;
 import org.tctalent.server.integration.helper.BaseDBIntegrationTest;
 import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
 
 /**
- * Checks that ShedLock is wired into the running application: scheduled beans are wrapped by the
- * ShedLock proxy, locks are kept in the shedlock table, and two concurrent invocations of a
- * protected job run its body only once - as happens when two instances of the server fire the same
- * job. See also {@code ScheduledJobLockTest}, which checks the @SchedulerLock annotations.
+ * Checks that ShedLock is wired into the running application: locks are kept in the shedlock
+ * table, every scheduled bean is wrapped by the ShedLock proxy, and two concurrent invocations of
+ * a protected job run its body only once - as happens when two instances of the server fire the
+ * same job. See also {@code ScheduledJobLockTest}, which checks the @SchedulerLock annotations,
+ * and {@code ShedLockSchedulerIntegrationTest}, which checks that a locked job does not run.
  * <p>
- * {@link ResourceExpiryScheduler} is used as the protected job because it only touches the
- * database. Its repository is mocked, so the test makes no external calls.
+ * Uses the same mocks as the other integration tests, so that it shares their cached Spring
+ * context instead of starting a new one.
  * </p>
  */
 @SpringBootTest
@@ -68,26 +71,31 @@ class ScheduledJobLockIntegrationTest extends BaseDBIntegrationTest {
 
     private static final String LOCK_NAME = "ServiceResource_Expire";
 
-    /** lockAtMostFor and lockAtLeastFor of ResourceExpiryScheduler.markResourcesAsExpired */
-    private static final Duration LOCK_DURATION = Duration.ofHours(23);
-
     private static final long TIMEOUT_SECONDS = 30;
 
     @MockitoBean
     private CandidateRedisCache candidateRedisCache;
 
-    @MockitoBean
-    private ServiceResourceRepository serviceResourceRepository;
-
     @Autowired private ApplicationContext applicationContext;
     @Autowired private LockProvider lockProvider;
     @Autowired private ResourceExpiryScheduler resourceExpiryScheduler;
-    @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private ServiceResourceRepository serviceResourceRepository;
+    @Autowired private DataSource dataSource;
+    @Autowired private JdbcTemplate jdbc;
+
+    private Long resourceId;
 
     @BeforeEach
+    void setUp() {
+        releaseLock();
+    }
+
     @AfterEach
-    void deleteLock() {
-        jdbcTemplate.update("delete from shedlock where name = ?", LOCK_NAME);
+    void tearDown() {
+        releaseLock();
+        if (resourceId != null) {
+            serviceResourceRepository.deleteById(resourceId);
+        }
     }
 
     @Test
@@ -119,43 +127,74 @@ class ScheduledJobLockIntegrationTest extends BaseDBIntegrationTest {
     @Test
     @DisplayName("concurrent invocations of a protected job run its body once and write a lock")
     void concurrentInvocationsRunOnce() throws Exception {
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        when(serviceResourceRepository.findExpirable(any(), any())).thenAnswer(invocation -> {
-            entered.countDown();
-            release.await(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            return List.of();
-        });
+        resourceId = expiredResource().getId();
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
-        try {
-            //First invocation takes the lock and blocks inside the job body
-            Future<?> first = executor.submit(resourceExpiryScheduler::markResourcesAsExpired);
-            assertThat(entered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS))
-                .as("first invocation entered the job body").isTrue();
+        try (Connection blocker = dataSource.getConnection()) {
+            //Row-lock the resource so that the job body blocks when it tries to expire it
+            blocker.setAutoCommit(false);
+            try (PreparedStatement select = blocker.prepareStatement(
+                "select id from service_resource where id = ? for update")) {
+                select.setLong(1, resourceId);
+                select.executeQuery();
+            }
 
-            //Second invocation, while the first still holds the lock, should skip the body
+            //First invocation takes the ShedLock lock, then blocks inside the job body
+            Future<?> first = executor.submit(resourceExpiryScheduler::markResourcesAsExpired);
+            awaitLockTaken();
+
+            //Second invocation, while the first still holds the lock, should skip the body.
+            //If it ran the body it would block on the row lock too, and time out here.
             Future<?> second = executor.submit(resourceExpiryScheduler::markResourcesAsExpired);
             second.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
             assertThat(first.isDone()).as("first invocation still running").isFalse();
 
-            release.countDown();
+            blocker.rollback();
             first.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } finally {
-            release.countDown();
             executor.shutdownNow();
         }
 
-        verify(serviceResourceRepository, times(1)).findExpirable(any(), any());
+        assertThat(status(resourceId)).isEqualTo(ResourceStatus.EXPIRED);
 
-        Map<String, Object> lock = jdbcTemplate.queryForMap(
-            "select locked_at, lock_until, locked_by from shedlock where name = ?", LOCK_NAME);
-        assertThat((String) lock.get("locked_by")).isNotBlank();
-        //lockAtLeastFor keeps the lock after the job has finished
-        Duration held = Duration.between(
-            ((Timestamp) lock.get("locked_at")).toInstant(),
-            ((Timestamp) lock.get("lock_until")).toInstant());
-        assertThat(held).isCloseTo(LOCK_DURATION, Duration.ofMinutes(1));
+        //lockAtLeastFor (23 hours) keeps the lock after the job has finished
+        assertThat(jdbc.queryForObject(
+            "select lock_until > now() at time zone 'utc' + interval '22 hours' from shedlock"
+                + " where name = ?", Boolean.class, LOCK_NAME)).isTrue();
+    }
+
+    private void awaitLockTaken() throws InterruptedException {
+        long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(TIMEOUT_SECONDS);
+        while (System.currentTimeMillis() < deadline) {
+            Boolean locked = jdbc.query(
+                "select lock_until > now() at time zone 'utc' from shedlock where name = ?",
+                rs -> rs.next() ? rs.getBoolean(1) : false, LOCK_NAME);
+            if (Boolean.TRUE.equals(locked)) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("first invocation did not take the ShedLock lock");
+    }
+
+    private ServiceResourceEntity expiredResource() {
+        ServiceResourceEntity resource = new ServiceResourceEntity();
+        resource.setProvider(ServiceProvider.DUOLINGO);
+        resource.setServiceCode(ServiceCode.TEST_PROCTORED);
+        resource.setResourceCode("TC1602-" + UUID.randomUUID());
+        resource.setStatus(ResourceStatus.AVAILABLE);
+        resource.setExpiresAt(OffsetDateTime.now().minusDays(1));
+        resource.setResourceType(ResourceType.UNIQUE);
+        return serviceResourceRepository.saveAndFlush(resource);
+    }
+
+    private ResourceStatus status(Long id) {
+        return serviceResourceRepository.findById(id).orElseThrow().getStatus();
+    }
+
+    /** Releases the lock as ShedLock does, keeping the row (which ShedLock remembers exists). */
+    private void releaseLock() {
+        jdbc.update("update shedlock set lock_until = '2000-01-01' where name = ?", LOCK_NAME);
     }
 
     private static boolean hasScheduledMethod(Class<?> type) {
