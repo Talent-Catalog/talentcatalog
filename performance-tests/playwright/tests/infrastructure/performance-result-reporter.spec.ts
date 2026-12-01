@@ -15,7 +15,7 @@
  */
 
 import assert from 'node:assert/strict';
-import {test, type TestContext} from 'node:test';
+import {test as base} from '@playwright/test';
 import {mkdtemp, readFile, rm, writeFile, access} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -58,17 +58,32 @@ function journey(id = 'candidate-search', status: JourneyOutcome = 'passed'): Mo
   };
 }
 
-async function fixture(t: TestContext, tests: MockTest[]) {
-  const directory = await mkdtemp(join(tmpdir(), 'tc-performance-result-'));
-  const original = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
-  Object.assign(process.env, env);
-  t.after(async () => {
-    for (const [key, value] of Object.entries(original)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
+// Playwright owns the lifetime of this fixture. It restores the environment and
+// removes every temporary directory even when a test assertion fails.
+const test = base.extend<{
+  createReporterFixture: (tests: MockTest[]) => ReturnType<typeof fixture>;
+}>({
+  createReporterFixture: async ({}, use) => {
+    const directories: string[] = [];
+    const original = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+    Object.assign(process.env, env);
+    try {
+      await use(async tests => {
+        const directory = await mkdtemp(join(tmpdir(), 'tc-performance-result-'));
+        directories.push(directory);
+        return fixture(tests, directory);
+      });
+    } finally {
+      for (const [key, value] of Object.entries(original)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+      await Promise.all(directories.map(directory => rm(directory, {recursive: true, force: true})));
     }
-    await rm(directory, {recursive: true, force: true});
-  });
+  },
+});
+
+async function fixture(tests: MockTest[], directory: string) {
   const reporter = new Reporter();
   // These mocks implement only the reporter properties used by the exporter.
   const config = {projects: [{name: 'chromium', outputDir: directory}]};
@@ -78,9 +93,9 @@ async function fixture(t: TestContext, tests: MockTest[]) {
   return {reporter, file, directory, read: async () => JSON.parse(await readFile(file, 'utf8')) as PerformanceResult};
 }
 
-test('writes one consolidated result and ignores warm-up test data', async t => {
+test('writes one consolidated result and ignores warm-up test data', async ({createReporterFixture}) => {
   const warmup = {...journey('warmup'), parent: {project: () => ({name: 'warmup'})}};
-  const f = await fixture(t, [warmup, journey(), journey('jobs'), journey('candidate-details'), journey('saved-search')]);
+  const f = await createReporterFixture([warmup, journey(), journey('jobs'), journey('candidate-details'), journey('saved-search')]);
   assert.equal(await f.reporter.onEnd({status: 'passed'}), undefined);
   const result = await f.read();
   assert.equal(result.status, 'SUCCESS');
@@ -89,9 +104,9 @@ test('writes one consolidated result and ignores warm-up test data', async t => 
   await assert.rejects(access(`${f.file}.tmp`));
 });
 
-test('collects file-backed attachments', async t => {
+test('collects file-backed attachments', async ({createReporterFixture}) => {
   const item = journey();
-  const f = await fixture(t, [item]);
+  const f = await createReporterFixture([item]);
   const attachment = item.results[0].attachments[0];
   attachment.path = join(f.directory, 'attachment.json');
   assert.ok(attachment.body);
@@ -101,45 +116,45 @@ test('collects file-backed attachments', async t => {
   assert.equal((await f.read()).status, 'SUCCESS');
 });
 
-test('missing measurements fail the command rather than appearing successful', async t => {
+test('missing measurements fail the command rather than appearing successful', async ({createReporterFixture}) => {
   const item = journey();
   item.results[0].attachments = [];
-  const f = await fixture(t, [item]);
+  const f = await createReporterFixture([item]);
   assert.deepEqual(await f.reporter.onEnd({status: 'passed'}), {status: 'failed'});
   assert.equal((await f.read()).status, 'INCOMPLETE');
 });
 
-test('a failed warm-up or test retains a non-success report', async t => {
+test('a failed warm-up or test retains a non-success report', async ({createReporterFixture}) => {
   const skipped = journey();
   skipped.results = [];
-  const f = await fixture(t, [skipped]);
+  const f = await createReporterFixture([skipped]);
   await f.reporter.onEnd({status: 'failed'});
   const report = await f.read();
   assert.equal(report.status, 'FAILED');
   assert.equal(report.journeys[0].status, 'INCOMPLETE');
 });
 
-test('an unregistered selected test cannot silently disappear', async t => {
+test('an unregistered selected test cannot silently disappear', async ({createReporterFixture}) => {
   const item = journey();
   item.annotations = [];
-  const f = await fixture(t, [item]);
+  const f = await createReporterFixture([item]);
   await writeFile(f.file, '{"status":"SUCCESS"}');
   assert.deepEqual(await f.reporter.onEnd({status: 'passed'}), {status: 'failed'});
   await assert.rejects(access(f.file));
 });
 
-test('duplicate attachments and malformed JSON are not trusted', async t => {
+test('duplicate attachments and malformed JSON are not trusted', async ({createReporterFixture}) => {
   const duplicate = journey();
   duplicate.results[0].attachments.push(duplicate.results[0].attachments[0]);
   const malformed = journey('jobs');
   malformed.results[0].attachments[0].body = Buffer.from('{');
-  const f = await fixture(t, [duplicate, malformed]);
+  const f = await createReporterFixture([duplicate, malformed]);
   assert.deepEqual(await f.reporter.onEnd({status: 'passed'}), {status: 'failed'});
   assert.deepEqual((await f.read()).journeys.map(j => j.issue), ['INVALID_RESULT', 'INVALID_RESULT']);
 });
 
-test('duplicate journey IDs invalidate the report', async t => {
-  const f = await fixture(t, [journey(), journey()]);
+test('duplicate journey IDs invalidate the report', async ({createReporterFixture}) => {
+  const f = await createReporterFixture([journey(), journey()]);
   assert.deepEqual(await f.reporter.onEnd({status: 'passed'}), {status: 'failed'});
   await assert.rejects(access(f.file));
 });
