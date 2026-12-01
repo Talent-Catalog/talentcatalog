@@ -20,9 +20,9 @@ import {mkdtemp, readFile, rm, writeFile, access} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import type {FullConfig, Suite} from '@playwright/test/reporter';
-import Reporter from '../support/performance-result-reporter';
-import {JOURNEY_ANNOTATION, JOURNEY_ATTACHMENT} from '../support/performance-result';
-import type {JourneyOutcome, PerformanceResult} from '../support/performance-result';
+import Reporter from '../../support/performance-result-reporter';
+import {JOURNEY_ANNOTATION, JOURNEY_ATTACHMENT} from '../../support/performance-result';
+import type {JourneyOutcome, PerformanceResult} from '../../support/performance-result';
 
 interface MockAttachment {
   name: string;

@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readMetadata, buildPerformanceResult, normalizePayload} from '../support/performance-result';
+import {readMetadata, buildPerformanceResult, normalizePayload} from '../../support/performance-result';
 import type {JourneyEntry, SuiteStatus} from '../support/performance-result';
 
 // Fixtures deliberately allow malformed data so the runtime validator is tested.
