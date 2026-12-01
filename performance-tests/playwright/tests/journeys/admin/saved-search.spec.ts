@@ -17,6 +17,7 @@
 import {expect, test, type Response} from '@playwright/test';
 import {performance} from 'node:perf_hooks';
 import {resolve} from 'node:path';
+import {performanceJourney} from '../../../support/journey-result';
 import {isSavedSearchApi, readSavedSearchFixture} from './saved-search-metrics';
 import {
   attachJourneyResult,
@@ -36,7 +37,8 @@ test.use({
   storageState: resolve(__dirname, '../../../.auth/perf-user.json'),
 });
 
-test('Saved Search performance journey', async ({page}, testInfo) => {
+test('Saved Search performance journey',
+    {annotation: performanceJourney('saved-search', REPEATS)}, async ({page}, testInfo) => {
   test.setTimeout(360_000);
 
   const runs: MeasuredRun[] = [];
