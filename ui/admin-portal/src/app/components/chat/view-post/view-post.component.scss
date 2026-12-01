@@ -14,8 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/color-mixins";
-@import "src/scss/support-colors";
+@use "src/scss/color-mixins" as *;
+@use "src/scss/support-colors" as *;
 
 button.reaction-btn {
   border: none;

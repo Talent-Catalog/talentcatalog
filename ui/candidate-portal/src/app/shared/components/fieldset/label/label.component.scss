@@ -1,4 +1,4 @@
-@import '../../../../../scss/typography-mixins';
+@use '../../../../../scss/typography-mixins' as *;
 
 .form-label {
   margin-bottom: 0;

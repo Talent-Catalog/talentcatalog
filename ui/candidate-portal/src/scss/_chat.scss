@@ -14,13 +14,16 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+@use "sass:color";
+@use "bootstrap/scss/bootstrap" as *;
+
 #posts {
   overflow: scroll;
   max-height: 60vh;
 }
 
 .post {
-  background-color: fade-out($primary, 0.8);
+  background-color: color.adjust($primary, $alpha: -0.8);
   background-image: var(--bs-gradient);
   color: $dark;
   margin: 0.2em;

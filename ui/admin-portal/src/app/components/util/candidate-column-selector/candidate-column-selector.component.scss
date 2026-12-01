@@ -14,8 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/_variables.scss";
-@import "../../../../scss/color-mixins";
+@use "src/scss/_variables" as *;
+@use "../../../../scss/color-mixins" as *;
 
 .flex {
   display: flex;

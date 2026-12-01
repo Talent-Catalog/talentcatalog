@@ -14,7 +14,7 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "bootstrap/scss/bootstrap.scss";
+@use "bootstrap/scss/bootstrap" as *;
 
 .service-title {
   background-color: #1CB0F6;
@@ -61,7 +61,7 @@
   }
 }
 
-h3 {
+h3, .h3 {
   margin: 10px 0;
 }
 

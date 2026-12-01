@@ -14,8 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/variables";
-@import "../../../../scss/color-mixins";
+@use "src/scss/variables" as *;
+@use "../../../../scss/color-mixins" as *;
 
 .candidate-notes-panel {
   display: flex;

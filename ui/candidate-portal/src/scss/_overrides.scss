@@ -14,7 +14,7 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "mixins";
+@use "mixins" as *;
 
 /* Overrides for third party library styles */
 .card {

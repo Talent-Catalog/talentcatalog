@@ -1,6 +1,6 @@
-@import '../../../../../scss/support-colors';
-@import '../../../../../scss/typography-mixins';
-@import '../../../../../scss/color-mixins';
+@use '../../../../../scss/support-colors' as *;
+@use '../../../../../scss/typography-mixins' as *;
+@use '../../../../../scss/color-mixins' as *;
 
 .tc-description-item {
   display: grid;

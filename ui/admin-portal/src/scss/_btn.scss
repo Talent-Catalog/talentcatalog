@@ -14,10 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/variables";
-@import "bootstrap/scss/functions";
-@import "bootstrap/scss/mixins";
-@import "bootstrap/scss/buttons";
+@use "sass:color";
+@use "src/scss/bootstrap" as *;
 
 .btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-info, .btn-warning, .btn-accent-1, .btn-accent-2 {
   color: $white;
@@ -34,7 +32,7 @@
 
 .btn-accent-1, .btn-accent-2, .btn-accent-3 {
   &:hover {
-    background-color: fade-out($accent2, 0.3);
+    background-color: color.adjust($accent2, $alpha: -0.3);
   }
 }
 

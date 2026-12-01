@@ -14,7 +14,7 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import 'src/scss/color-mixins';
+@use 'src/scss/color-mixins' as *;
 
 :host {
   display: block;

@@ -14,6 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+@use "../mixins" as *;
+
 .step-header {
   @include background-color("primary-dark");
   padding-top: 20px;

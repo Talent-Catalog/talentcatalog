@@ -14,8 +14,8 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import '../../../../scss/_mixins.scss';
-@import '../../../../scss/color-mixins';
+@use '../../../../scss/_mixins' as *;
+@use '../../../../scss/color-mixins' as *;
 
 .tab-header{
   @include background-color-primary;
