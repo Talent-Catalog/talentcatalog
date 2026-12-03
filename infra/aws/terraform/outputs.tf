@@ -66,7 +66,6 @@ output "candidate_files_bucket_name" {
 output "performance_history" {
   description = "Staging performance storage configuration for CI"
   value = var.performance_history_enabled ? {
-    bucket   = aws_s3_bucket.performance_history[0].bucket
-    role_arn = aws_iam_role.performance_history[0].arn
+    bucket = aws_s3_bucket.performance_history[0].bucket
   } : null
 }

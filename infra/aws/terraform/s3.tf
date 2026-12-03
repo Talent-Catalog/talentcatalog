@@ -203,36 +203,18 @@ resource "aws_s3_bucket_policy" "performance_history" {
   depends_on = [aws_s3_bucket_public_access_block.performance_history]
 }
 
-# Reuse the existing CI/CD user without changing its ECR permissions.
+# Reuse the existing CI/CD user and keep its deployment policy unchanged.
 data "aws_iam_user" "performance_history_ci" {
   count     = var.performance_history_enabled ? 1 : 0
   user_name = var.performance_history_ci_user_name
 }
 
-resource "aws_iam_role" "performance_history" {
-  count = var.performance_history_enabled ? 1 : 0
-  name  = "opc-staging-performance-history"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { AWS = data.aws_iam_user.performance_history_ci[0].arn }
-      Action    = "sts:AssumeRole"
-    }]
-  })
-
-  tags = var.common_tags
-
-  depends_on = [aws_s3_bucket.performance_history]
-}
-
 # Performance tests currently support TBB staging only.
 # GRN permissions can be added when GRN performance tests are introduced.
-resource "aws_iam_role_policy" "performance_history" {
+resource "aws_iam_user_policy" "performance_history" {
   count = var.performance_history_enabled ? 1 : 0
   name  = "opc-staging-performance-history-policy"
-  role  = aws_iam_role.performance_history[0].name
+  user  = data.aws_iam_user.performance_history_ci[0].user_name
 
   policy = jsonencode({
     Version = "2012-10-17"
