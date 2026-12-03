@@ -227,7 +227,8 @@ resource "aws_iam_role" "performance_history" {
   depends_on = [aws_s3_bucket.performance_history]
 }
 
-# Only the TBB staging result contract is supported today. GRN can be added later.
+# Performance tests currently support TBB staging only.
+# GRN permissions can be added when GRN performance tests are introduced.
 resource "aws_iam_role_policy" "performance_history" {
   count = var.performance_history_enabled ? 1 : 0
   name  = "opc-staging-performance-history-policy"
