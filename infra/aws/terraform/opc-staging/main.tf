@@ -204,6 +204,11 @@ module "tc-plus-staging" {
 
   common_tags = local.common_tags
 
+  # Staging performance history
+  performance_history_enabled      = true
+  performance_history_bucket_name  = "opc-staging-performance-results"
+  performance_history_ci_user_name = "cicd-ecr-push"
+
   # ECS configuration
   app             = "tc-server"
   env             = "opc-staging"
@@ -329,4 +334,9 @@ terraform {
     dynamodb_table = "opc-terraform-locks"
     encrypt        = "true"
   }
+}
+
+output "performance_history" {
+  description = "Staging performance storage configuration for CI"
+  value       = module.tc-plus-staging.performance_history
 }
