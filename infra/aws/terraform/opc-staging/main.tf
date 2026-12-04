@@ -215,8 +215,7 @@ module "tc-plus-staging" {
   fargate_memory  = 2048
 
   # Database configuration
-  # RDS creates a local database (tcplus), but the service currently connects to the legacy TBB
-  # database via spring_datasource_url below. It does not currently connect  to the OPC RDS instance.
+  # The service uses this stack's RDS instance (database tcplus).
   db_enable               = true
   db_public_access        = false
   db_multi_az             = false
@@ -229,7 +228,7 @@ module "tc-plus-staging" {
   # Vanta user data classification (TC-1524)
   db_vanta_tags = {
     VantaContainsUserData = "true"
-    VantaUserDataStored   = "Empty - migration target for TBB staging database"
+    VantaUserDataStored   = "Candidate and user account records migrated from TBB staging"
   }
 
   availability_zones = ["eu-west-2a", "eu-west-2b", "eu-west-2c"]
@@ -271,9 +270,9 @@ module "tc-plus-staging" {
   sf_base_lightning_url                 = "https://talentbeyondboundaries--sfstaging.sandbox.lightning.force.com"
   sf_base_login_url                     = "https://test.salesforce.com/"
   spring_client_url                     = "-" # todo: confirm if used/needed
-  # Legacy TBB DB. This stack also creates an OPC RDS (unused while URL is set).
-  # To point the service at the OPC RDS instead, set spring_datasource_url = "" and apply; then restart ECS to pick up the new SSM value.
-  spring_datasource_url           = "jdbc:postgresql://tbbtalent-prod.cy7icd7y1lyr.us-east-1.rds.amazonaws.com:5432/tctalent"
+  # Empty URL: parameters.tf sets SPRING_DATASOURCE_URL from this stack's RDS
+  # endpoint and the tcplus database.
+  spring_datasource_url           = ""
   spring_datasource_username      = "tctalent"
   spring_db_pool_max              = "50"
   spring_db_pool_min              = "20"

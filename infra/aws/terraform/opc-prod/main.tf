@@ -276,7 +276,7 @@ module "tc-plus-prod" {
   spring_servlet_max_file_size          = "10MB"
   spring_servlet_max_request_size       = "10MB"
   tc_api_url                            = "https://api.plus.tctalent.org"                                                                     # todo: set TC API URL
-  tc_cors_urls                          = "https://tctalent.org"                                                                              # todo: set prod CORS URLs
+  tc_cors_urls                          = "https://plus.tctalent.org,https://www.plus.tctalent.org"
   tc_db_copy_config                     = "data.sharing/tcCopies.xml"                                                                         # todo: can this be retired?
   tc_destinations                       = "Australia,Belgium,Canada,France,Germany,Ireland,Italy,Slovakia,Spain,United Kingdom,United States" # todo: set TC destinations
   tc_skills_extraction_api_url          = "https://skills.plus.tctalent.org"                                                                  # todo: confirm prod URL
