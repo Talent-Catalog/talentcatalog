@@ -216,8 +216,7 @@ module "tc-plus-prod" {
   fargate_memory   = 2048
 
   # Database configuration
-  # RDS creates a local database (tcplus), but the service currently connects to the legacy TBB
-  # database via spring_datasource_url below. It does not currently connect  to the OPC RDS instance.
+  # The service uses this stack's RDS instance (database tcplus).
   db_enable               = true
   db_public_access        = false
   db_multi_az             = true
@@ -230,7 +229,7 @@ module "tc-plus-prod" {
   # Vanta user data classification (TC-1524)
   db_vanta_tags = {
     VantaContainsUserData = "true"
-    VantaUserDataStored   = "Empty - migration target for TBB production TC database"
+    VantaUserDataStored   = "Candidate and user account records migrated from TBB production"
   }
 
   availability_zones = ["eu-west-2a", "eu-west-2b", "eu-west-2c"]
@@ -269,8 +268,10 @@ module "tc-plus-prod" {
   sf_base_classic_url                   = "https://talentbeyondboundaries.my.salesforce.com/"                                 # todo: either create for OPC or decouple TC+ from SF
   sf_base_lightning_url                 = "https://talentbeyondboundaries.lightning.force.com"                                # todo: either create for OPC or decouple TC+ from SF
   sf_base_login_url                     = "https://login.salesforce.com/"                                                     # todo: either create for OPC or decouple TC+ from SF
-  spring_client_url                     = "-"                                                                                 # todo: confirm if used/needed
-  spring_datasource_url                 = "jdbc:postgresql://prod-tbb.cskpt7osayvj.us-east-1.rds.amazonaws.com:5432/tctalent" # legacy TBB DB -- remove when cutting over to local RDS
+  spring_client_url                     = "-" # todo: confirm if used/needed
+  # Empty URL: parameters.tf sets SPRING_DATASOURCE_URL from this stack's RDS
+  # endpoint and the tcplus database.
+  spring_datasource_url                 = ""
   spring_datasource_username            = "tctalent"
   spring_db_pool_max                    = "50"
   spring_db_pool_min                    = "20"
