@@ -205,14 +205,15 @@ module "tc-plus-prod" {
   common_tags = local.common_tags
 
   # ECS configuration
-  app             = "tc-server"
-  env             = "opc-prod"
-  site_domain     = "plus.tctalent.org"
-  container_image = "289896345557.dkr.ecr.eu-west-2.amazonaws.com/tc-core:tc-server-prod"
-  container_port  = 8080
-  ecs_tasks_count = 2
-  fargate_cpu     = 1024
-  fargate_memory  = 2048
+  app              = "tc-server"
+  env              = "opc-prod"
+  site_domain      = "tctalent.org"
+  site_domain_sans = ["*.tctalent.org"]
+  container_image  = "289896345557.dkr.ecr.eu-west-2.amazonaws.com/tc-core:tc-server-prod"
+  container_port   = 8080
+  ecs_tasks_count  = 2
+  fargate_cpu      = 1024
+  fargate_memory   = 2048
 
   # Database configuration
   # RDS creates a local database (tcplus), but the service currently connects to the legacy TBB
@@ -264,7 +265,7 @@ module "tc-plus-prod" {
   m2                                    = "/usr/local/apache-maven/bin"
   m2_home                               = "/usr/local/apache-maven"
   server_port                           = "8080"
-  server_url                            = "https://plus.tctalent.org/"
+  server_url                            = "https://tctalent.org/"
   sf_base_classic_url                   = "https://talentbeyondboundaries.my.salesforce.com/"                                 # todo: either create for OPC or decouple TC+ from SF
   sf_base_lightning_url                 = "https://talentbeyondboundaries.lightning.force.com"                                # todo: either create for OPC or decouple TC+ from SF
   sf_base_login_url                     = "https://login.salesforce.com/"                                                     # todo: either create for OPC or decouple TC+ from SF
@@ -275,14 +276,14 @@ module "tc-plus-prod" {
   spring_db_pool_min                    = "20"
   spring_servlet_max_file_size          = "10MB"
   spring_servlet_max_request_size       = "10MB"
-  tc_api_url                            = "https://api.plus.tctalent.org"                                                                     # todo: set TC API URL
-  tc_cors_urls                          = "https://plus.tctalent.org,https://www.plus.tctalent.org"
+  tc_api_url                            = "https://api.tctalent.org"
+  tc_cors_urls                          = "https://tctalent.org,https://www.tctalent.org"
   tc_db_copy_config                     = "data.sharing/tcCopies.xml"                                                                         # todo: can this be retired?
   tc_destinations                       = "Australia,Belgium,Canada,France,Germany,Ireland,Italy,Slovakia,Spain,United Kingdom,United States" # todo: set TC destinations
-  tc_skills_extraction_api_url          = "https://skills.plus.tctalent.org"                                                                  # todo: confirm prod URL
-  tc_vector_embedding_api_url           = "https://skills.plus.tctalent.org"                                                                  # todo: confirm prod URL
-  web_admin                             = "https://plus.tctalent.org/admin-portal"
-  web_portal                            = "https://plus.tctalent.org/candidate-portal"
+  tc_skills_extraction_api_url          = "https://skills.tctalent.org"
+  tc_vector_embedding_api_url           = "https://skills.tctalent.org"
+  web_admin                             = "https://tctalent.org/admin-portal"
+  web_portal                            = "https://tctalent.org/candidate-portal"
   tc_instance_type                      = "TBB"
 
   # Secrets: loaded from secrets.auto.tfvars
