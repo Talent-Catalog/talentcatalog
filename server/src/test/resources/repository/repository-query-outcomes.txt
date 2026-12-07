@@ -205,8 +205,6 @@ SalesforceJobOppRepository.findBySfId(String) -> OK
 SalesforceJobOppRepository.findMatchingIdByJobId(long) -> OK
 SalesforceJobOppRepository.findUnreadChatsInOpps(long,Iterable) -> OK
 SalesforceJobOppRepository.getJobBySubmissionList(SavedList) -> OK
-SavedListLinkRepository.findByLinkIgnoreCase(String) -> ERROR InvalidDataAccessResourceUsageException (PSQLException)
-SavedListLinkRepository.findBySavedList(long) -> ERROR InvalidDataAccessResourceUsageException (PSQLException)
 SavedListRepository.findByIdLoadCandidates(long) -> OK
 SavedListRepository.findByIdLoadUsers(long) -> OK
 SavedListRepository.findByIds(Iterable) -> OK

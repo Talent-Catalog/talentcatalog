@@ -75,7 +75,6 @@ import org.tctalent.server.model.db.Role;
 import org.tctalent.server.model.db.RootRequest;
 import org.tctalent.server.model.db.SalesforceJobOpp;
 import org.tctalent.server.model.db.SavedList;
-import org.tctalent.server.model.db.SavedListLink;
 import org.tctalent.server.model.db.SavedSearch;
 import org.tctalent.server.model.db.SearchJoin;
 import org.tctalent.server.model.db.SearchType;
@@ -111,7 +110,6 @@ import org.tctalent.server.repository.db.PartnerRepository;
 import org.tctalent.server.repository.db.ReactionRepository;
 import org.tctalent.server.repository.db.RootRequestRepository;
 import org.tctalent.server.repository.db.SalesforceJobOppRepository;
-import org.tctalent.server.repository.db.SavedListLinkRepository;
 import org.tctalent.server.repository.db.SavedListRepository;
 import org.tctalent.server.repository.db.SavedSearchRepository;
 import org.tctalent.server.repository.db.SearchJoinRepository;
@@ -848,27 +846,6 @@ public class TestDataFactory {
     SearchJoin searchJoin = new SearchJoin();
     searchJoin.setSearchType(SearchType.or);
     return searchJoin;
-  }
-
-  /**
-   * Creates and persists a SavedListLink instance.
-   *
-   * @param repository The SavedListLinkRepository to save the link.
-   * @return The persisted SavedListLink instance.
-   */
-  public static SavedListLink createAndSaveSavedListLink(SavedListLinkRepository repository) {
-    return saveEntity(repository, createSavedListLink());
-  }
-
-  /**
-   * Creates a new SavedListLink instance with default values.
-   *
-   * @return A configured SavedListLink instance.
-   */
-  public static SavedListLink createSavedListLink() {
-    SavedListLink savedListLink = new SavedListLink();
-    savedListLink.setLink("TEST_SAVED_LINK");
-    return savedListLink;
   }
 
   /**
