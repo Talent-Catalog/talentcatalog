@@ -14,9 +14,9 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import "src/scss/variables";
-@import "src/scss/color-mixins";
-@import "src/scss/typography-mixins";
+@use "src/scss/variables" as *;
+@use "src/scss/color-mixins" as *;
+@use "src/scss/typography-mixins" as *;
 
 :host {
   ::ng-deep .dropdown-btn {
@@ -277,6 +277,12 @@ $candidate-card-width: 375px;
   @include label-sm;
   @include text-color-body;
   font-weight: 600;
+}
+
+.ai-source-note-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .ai-source-note {

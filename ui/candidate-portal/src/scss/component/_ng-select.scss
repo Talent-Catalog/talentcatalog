@@ -14,11 +14,11 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-@import '../color-classes';
-@import '../color-mixins';
-@import '../support-colors';
-@import '../typography-mixins';
-@import '../typography-classes';
+@use '../color-classes' as *;
+@use '../color-mixins' as *;
+@use '../support-colors' as *;
+@use '../typography-mixins' as *;
+@use '../typography-classes' as *;
 
 .tc-select.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border-color: color(primary, 500);

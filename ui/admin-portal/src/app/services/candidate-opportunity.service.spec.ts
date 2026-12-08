@@ -15,17 +15,15 @@
  */
 
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {CandidateOpportunityService} from './candidate-opportunity.service';
 import {environment} from '../../environments/environment';
-import {
-  CandidateOpportunity,
-  CandidateOpportunityStage,
-  SearchOpportunityRequest
-} from '../model/candidate-opportunity';
+import {CandidateOpportunity, CandidateOpportunityStage, SearchOpportunityRequest} from '../model/candidate-opportunity';
 import {SearchResults} from '../model/search-results';
 import {CandidateOpportunityParams} from '../model/candidate';
 import {JobChatUserInfo} from '../model/chat';
+import {expect} from 'vitest';
 
 describe('CandidateOpportunityService', () => {
   let service: CandidateOpportunityService;
@@ -34,8 +32,7 @@ describe('CandidateOpportunityService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CandidateOpportunityService]
+      providers: [CandidateOpportunityService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     service = TestBed.inject(CandidateOpportunityService);
     httpMock = TestBed.inject(HttpTestingController);

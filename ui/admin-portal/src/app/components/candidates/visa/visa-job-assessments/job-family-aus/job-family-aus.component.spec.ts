@@ -18,44 +18,46 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule, UntypedFormBuilder} from '@angular/forms';
 import {JobFamilyAusComponent} from './job-family-aus.component';
 import {CandidateVisaJobCheck, YesNo} from '../../../../../model/candidate';
-import {HttpClientTestingModule} from "@angular/common/http/testing";
+import {provideHttpClientTesting} from "@angular/common/http/testing";
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from "@angular/common/http";
 import {AutosaveStatusComponent} from "../../../../util/autosave-status/autosave-status.component";
 import {NgSelectModule} from "@ng-select/ng-select";
 import {MockCandidateVisaJobCheck} from "../../../../../MockData/MockCandidateVisaCheck";
+import {expect} from 'vitest';
 
 describe('JobFamilyAusComponent', () => {
-  let component: JobFamilyAusComponent;
-  let fixture: ComponentFixture<JobFamilyAusComponent>;
-  let fb: UntypedFormBuilder;
+    let component: JobFamilyAusComponent;
+    let fixture: ComponentFixture<JobFamilyAusComponent>;
+    let fb: UntypedFormBuilder;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [JobFamilyAusComponent,AutosaveStatusComponent],
-      imports: [HttpClientTestingModule,ReactiveFormsModule,NgSelectModule],
-      providers: [UntypedFormBuilder]
-    }).compileComponents();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            declarations: [JobFamilyAusComponent, AutosaveStatusComponent],
+            imports: [ReactiveFormsModule, NgSelectModule],
+            providers: [UntypedFormBuilder, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
+        }).compileComponents();
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(JobFamilyAusComponent);
-    component = fixture.componentInstance;
-    fb = TestBed.inject(UntypedFormBuilder);
-    component.visaCheckRecord = MockCandidateVisaJobCheck[0];
-    fixture.detectChanges();
-  });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(JobFamilyAusComponent);
+        component = fixture.componentInstance;
+        fb = TestBed.inject(UntypedFormBuilder);
+        component.visaCheckRecord = MockCandidateVisaJobCheck[0];
+        fixture.detectChanges();
+    });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should have a form with visaJobFamilyAus control', () => {
-    expect(component.form.contains('visaJobFamilyAus')).toBeTrue();
-  });
+    it('should have a form with visaJobFamilyAus control', () => {
+        expect(component.form.contains('visaJobFamilyAus')).toBe(true);
+    });
 
-  it('should update form value when input changes', () => {
-    const testValue: YesNo = YesNo.Yes;
-    component.selectedJobCheck = { id: 1, familyAus: testValue } as CandidateVisaJobCheck;
-    component.ngOnInit();
-    expect(component.form.get('visaJobFamilyAus')?.value).toEqual(testValue);
-  });
+    it('should update form value when input changes', () => {
+        const testValue: YesNo = YesNo.Yes;
+        component.selectedJobCheck = { id: 1, familyAus: testValue } as CandidateVisaJobCheck;
+        component.ngOnInit();
+        expect(component.form.get('visaJobFamilyAus')?.value).toEqual(testValue);
+    });
 });

@@ -15,11 +15,13 @@
  */
 
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {SavedListCandidateService} from './saved-list-candidate.service';
 import {environment} from "../../environments/environment";
 import {SavedList, UpdateExplicitSavedListContentsRequest} from '../model/saved-list';
 import {MockSavedList} from "../MockData/MockSavedList";
+import {expect} from 'vitest';
 
 describe('SavedListCandidateService', () => {
   let service: SavedListCandidateService;
@@ -28,8 +30,7 @@ describe('SavedListCandidateService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [SavedListCandidateService]
+      providers: [SavedListCandidateService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     service = TestBed.inject(SavedListCandidateService);
     httpMock = TestBed.inject(HttpTestingController);

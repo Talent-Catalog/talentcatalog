@@ -25,7 +25,8 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import {Candidate, CandidateStatus, Gender, UnhcrStatus} from '../../../model/candidate';
@@ -114,7 +115,9 @@ import {ExtractSkillsRequest, SkillsService} from "../../../services/skills.serv
 @Component({
   selector: 'app-define-search',
   templateUrl: './define-search.component.html',
-  styleUrls: ['./define-search.component.scss']
+  styleUrls: ['./define-search.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class DefineSearchComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @ViewChild('modifiedDate', {static: true}) modifiedDatePicker: DateRangePickerComponent;
@@ -407,7 +410,7 @@ export class DefineSearchComponent implements OnInit, OnChanges, AfterViewInit, 
   }
 
   displayJobNameAsSource(): string {
-    return this.jobName ? `(Autopopulated from job ${this.jobNameSourceId}: ${this.jobName})` : '';
+    return this.jobName ? `Linked to job ${this.jobNameSourceId}: ${this.jobName}` : '';
   }
 
   private runSearchWithListConstraint(listId: number) {
@@ -661,6 +664,14 @@ export class DefineSearchComponent implements OnInit, OnChanges, AfterViewInit, 
    */
   onClearSearch() {
     this.clearForm();
+    this.clearJobAssociation();
+  }
+
+  /**
+   * Handles the user clicking the "Unlink job" icon: removes the job association while leaving
+   * the current search criteria untouched.
+   */
+  onUnlinkJob() {
     this.clearJobAssociation();
   }
 

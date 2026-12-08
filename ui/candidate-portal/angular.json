@@ -15,12 +15,17 @@
       },
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/candidate-portal",
+            "outputPath": {
+              "base": "dist/candidate-portal",
+              "browser": "",
+              "media": "."
+            },
             "index": "src/index.html",
-            "main": "src/main.ts",
-            "polyfills": "src/polyfills.ts",
+            "polyfills": [
+              "src/polyfills.ts"
+            ],
             "tsConfig": "src/tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
@@ -32,18 +37,21 @@
               }
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "src/styles.scss",
               "node_modules/@ctrl/ngx-emoji-mart/picker.css"
             ],
             "scripts": [],
             "aot": false,
-            "vendorChunk": true,
             "extractLicenses": false,
-            "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
-            "namedChunks": true
+            "namedChunks": true,
+            "browser": "src/main.ts",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "."
+              ]
+            }
           },
           "configurations": {
             "production": {
@@ -59,8 +67,6 @@
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -82,8 +88,6 @@
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -91,12 +95,43 @@
                   "maximumError": "5mb"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "polyfills": [
+                "@angular/localize/init",
+                "core-js/es/array/includes",
+                "zone.js",
+                "zone.js/testing",
+                "zone.js/plugins/vitest-patch"
+              ],
+              "sourceMap": true,
+              "styles": [
+                "src/styles.scss"
+              ],
+              "assets": [
+                "src/favicon.ico",
+                "src/assets",
+                {
+                  "glob": "zxing_reader.wasm",
+                  "input": "node_modules/zxing-wasm/dist/reader",
+                  "output": "assets/wasm"
+                },
+                {
+                  "glob": "unhcr-sample.png",
+                  "input": "docs/verify-plus",
+                  "output": "docs/verify-plus"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": ["."]
+              }
             }
           },
           "defaultConfiguration": ""
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "options": {
             "buildTarget": "candidate-portal:build"
           },
@@ -110,60 +145,26 @@
           }
         },
         "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "builder": "@angular/build:extract-i18n",
           "options": {
             "buildTarget": "candidate-portal:build"
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "src/tsconfig.spec.json",
-            "karmaConfig": "src/karma.conf.js",
-            "styles": [
-              "src/styles.scss"
+            "runner": "vitest",
+            "buildTarget": "candidate-portal:build:testing",
+            "tsConfig": "tsconfig.spec.json",
+            "setupFiles": [
+              "src/test-setup.ts"
             ],
-            "scripts": [],
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              {
-                "glob": "zxing_reader.wasm",
-                "input": "node_modules/zxing-wasm/dist/reader",
-                "output": "assets/wasm"
-              },
-              {
-                "glob": "unhcr-sample.png",
-                "input": "docs/verify-plus",
-                "output": "docs/verify-plus"
-              }
-            ],
-            "codeCoverage": true,
-            "sourceMap": true
-          }
-        }
-      }
-    },
-    "candidate-portal-e2e": {
-      "root": "e2e/",
-      "projectType": "application",
-      "prefix": "",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "candidate-portal:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "candidate-portal:serve:production"
-            },
-            "staging": {
-              "devServerTarget": "candidate-portal:serve:staging"
-            }
+            "coverage": true,
+            "coverageReporters": [
+              "html",
+              "lcovonly",
+              "text-summary"
+            ]
           }
         }
       }
@@ -171,5 +172,31 @@
   },
   "cli": {
     "analytics": "59b99e65-9190-47a1-adb7-4d515f8c01fc"
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

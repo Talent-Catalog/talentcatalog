@@ -19,6 +19,7 @@ package org.tctalent.server.service.db.impl;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -49,7 +51,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.buffer.DataBufferLimitException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.ClientResponse;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.tctalent.server.configuration.SalesforceConfig;
 import org.tctalent.server.configuration.SalesforceRecordTypeConfig;
 import org.tctalent.server.configuration.SalesforceTbbAccountsConfig;
@@ -820,6 +827,58 @@ class SalesforceServiceImplTest {
   }
 
   @Test
+  void jsonRequestsSendJsonContentType() throws Exception {
+    when(salesforceTbbAccountsConfig.getJordanAccount()).thenReturn("jordan-account");
+
+    String body = """
+        {"id": "003CONTACT", "success": true, "created": false, "errors": []}
+        """;
+
+    try (TestSalesforceServer server = salesforceServer(200, body)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      httpService.createOrUpdateContact(candidateForContact("123", "Jordan"));
+
+      assertAll(
+          () -> assertTrue(MediaType.APPLICATION_JSON.isCompatibleWith(
+              MediaType.parseMediaType(server.requestHeader("Content-Type")))),
+          () -> assertNull(server.requestHeader("Content_Type")),
+          () -> assertTrue(server.requestBody().startsWith("{"))
+      );
+    }
+  }
+
+  @Test
+  void requestAccessTokenSendsJwtBearerGrantAsFormBody() throws Exception {
+    String bearerTokenResponse = """
+        {"access_token":"new-token","token_type":"Bearer"}
+        """;
+
+    try (TestSalesforceServer server = salesforceServer(200, bearerTokenResponse)) {
+      when(salesforceConfig.getBaseLoginUrl()).thenReturn(server.baseUrl());
+      when(salesforceConfig.getPrivatekey()).thenReturn(validPrivateKeyPem());
+      when(salesforceConfig.getConsumerKey()).thenReturn("consumer-key");
+      when(salesforceConfig.getUser()).thenReturn("salesforce-user");
+      service.afterPropertiesSet();
+
+      String token = ReflectionTestUtils.invokeMethod(service, "requestAccessToken");
+
+      String formBody = URLDecoder.decode(server.requestBody(), StandardCharsets.UTF_8);
+      assertAll(
+          () -> assertEquals("new-token", token),
+          () -> assertEquals("POST", server.method()),
+          () -> assertEquals("/services/oauth2/token", server.decodedRequestUri()),
+          () -> assertTrue(MediaType.APPLICATION_FORM_URLENCODED.isCompatibleWith(
+              MediaType.parseMediaType(server.requestHeader("Content-Type")))),
+          () -> assertNull(server.requestHeader("Content_Type")),
+          () -> assertTrue(formBody.contains(
+              "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer")),
+          () -> assertTrue(formBody.contains("assertion="))
+      );
+    }
+  }
+
+  @Test
   void createOrUpdateContactThrowsWhenUpsertFails() throws Exception {
     when(salesforceTbbAccountsConfig.getLebanonAccount()).thenReturn("lebanon-account");
 
@@ -975,6 +1034,193 @@ class SalesforceServiceImplTest {
           () -> assertTrue(exception.getMessage().contains("MALFORMED_QUERY"))
       );
     }
+  }
+
+  @Test
+  void executeWithRetryReturnsResponseWithStatusHeadersAndBody() throws Exception {
+    String body = "{\"totalSize\":0,\"done\":true,\"records\":[]}";
+    try (TestSalesforceServer server = salesforceServer(200, body)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      ClientResponse response = ReflectionTestUtils.invokeMethod(
+          httpService, "executeQuery", "SELECT Id FROM Contact");
+
+      assertNotNull(response);
+      assertAll(
+          () -> assertEquals(HttpStatus.OK, response.statusCode()),
+          () -> assertEquals(MediaType.APPLICATION_JSON,
+              response.headers().contentType().orElse(null)),
+          () -> assertEquals(body, response.bodyToMono(String.class).block()),
+          () -> assertEquals(1, server.requestCount())
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryReturnsResponseWithNoBodyForEmptyResponse() throws Exception {
+    try (TestSalesforceServer server = salesforceServer(200, null)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      ClientResponse response = ReflectionTestUtils.invokeMethod(
+          httpService, "executeQuery", "SELECT Id FROM Contact");
+
+      assertNotNull(response);
+      assertAll(
+          () -> assertEquals(HttpStatus.OK, response.statusCode()),
+          //No body - rather than an empty one
+          () -> assertNull(response.bodyToMono(String.class).block())
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryWrapsSalesforceErrorBodyForMultipleChoices() throws Exception {
+    try (TestSalesforceServer server = salesforceServer(
+        300, "[{\"message\":\"Ambiguous\",\"errorCode\":\"MULTIPLE_CHOICES\"}]")) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      SalesforceException exception = assertThrows(
+          SalesforceException.class,
+          () -> httpService.findContacts("TBBid__c > 0")
+      );
+
+      assertAll(
+          () -> assertTrue(exception.getMessage().startsWith("300 Multiple Choices from GET")),
+          () -> assertTrue(exception.getMessage().contains("MULTIPLE_CHOICES"))
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryReportsNullErrorInfoForBadRequestWithNoBody() throws Exception {
+    try (TestSalesforceServer server = salesforceServer(400, null)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      SalesforceException exception = assertThrows(
+          SalesforceException.class,
+          () -> httpService.findContacts("bad condition")
+      );
+
+      assertTrue(exception.getMessage().endsWith(": null"));
+    }
+  }
+
+  @Test
+  void executeWithRetryThrowsWebClientResponseExceptionForServerError() throws Exception {
+    String body = "[{\"message\":\"Server problem\",\"errorCode\":\"UNKNOWN_EXCEPTION\"}]";
+    try (TestSalesforceServer server = salesforceServer(500, body)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      WebClientResponseException exception = assertThrows(
+          WebClientResponseException.class,
+          () -> httpService.findContacts("TBBid__c > 0")
+      );
+
+      //createException has the status, headers and body of the response
+      assertAll(
+          () -> assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode()),
+          () -> assertEquals(MediaType.APPLICATION_JSON, exception.getHeaders().getContentType()),
+          () -> assertEquals(body, exception.getResponseBodyAsString()),
+          () -> assertTrue(exception.getMessage().contains("from GET " + server.baseUrl())),
+          //Error responses are not retried
+          () -> assertEquals(1, server.requestCount())
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryNotFoundGivesNullRecord() throws Exception {
+    String body = "[{\"message\":\"Not found\",\"errorCode\":\"NOT_FOUND\"}]";
+    try (TestSalesforceServer server = salesforceServer(404, body)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      assertNull(httpService.findOpportunity("006MISSING"));
+    }
+  }
+
+  @Test
+  void executeWithRetryRetriesOnceWhenConnectionFails() throws Exception {
+    String body = "{\"totalSize\":0,\"done\":true,\"records\":[]}";
+    try (TestSalesforceServer server = salesforceServer(
+        List.of(TestSalesforceServer.CONNECTION_FAILURE, 200), List.of("", body))) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      List<Contact> contacts = httpService.findContacts("TBBid__c > 0");
+
+      assertAll(
+          () -> assertTrue(contacts.isEmpty()),
+          () -> assertEquals(2, server.requestCount())
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryDoesNotRetryWhenReadingBodyFails() throws Exception {
+    //Larger than the default WebClient in-memory buffer limit (256KB)
+    String body = "{\"totalSize\":0,\"done\":true,\"records\":[],\"padding\":\""
+        + "x".repeat(300 * 1024) + "\"}";
+    try (TestSalesforceServer server = salesforceServer(200, body)) {
+      SalesforceServiceImpl httpService = httpBackedService(server);
+
+      Exception exception = assertThrows(
+          Exception.class,
+          () -> httpService.findContacts("TBBid__c > 0")
+      );
+
+      assertAll(
+          () -> assertTrue(hasCause(exception, DataBufferLimitException.class)),
+          () -> assertEquals(1, server.requestCount())
+      );
+    }
+  }
+
+  @Test
+  void executeWithRetryGetsNewTokenAndRetriesWhenUnauthorized() throws Exception {
+    String bearerTokenResponse = """
+        {
+          "access_token":"new-token",
+          "scope":"api",
+          "instance_url":"https://example.my.salesforce.com",
+          "id":"identity",
+          "token_type":"Bearer"
+        }
+        """;
+    String contactResult = """
+        {"totalSize":1,"done":true,"records":[{"Id":"003CONTACT","TBBid__c":123}]}
+        """;
+
+    try (TestSalesforceServer server = salesforceServer(
+        List.of(401, 200, 200),
+        List.of("[{\"message\":\"Session expired\",\"errorCode\":\"INVALID_SESSION_ID\"}]",
+            bearerTokenResponse, contactResult))) {
+      when(salesforceConfig.getBaseLoginUrl()).thenReturn(server.baseUrl());
+      when(salesforceConfig.getPrivatekey()).thenReturn(validPrivateKeyPem());
+      when(salesforceConfig.getConsumerKey()).thenReturn("consumer-key");
+      when(salesforceConfig.getUser()).thenReturn("salesforce-user");
+      SalesforceServiceImpl httpService = httpBackedService(server);
+      httpService.afterPropertiesSet();
+      ReflectionTestUtils.setField(httpService, "accessToken", ACCESS_TOKEN);
+
+      List<Contact> contacts = httpService.findContacts("TBBid__c > 0");
+
+      assertAll(
+          () -> assertEquals(1, contacts.size()),
+          () -> assertEquals("003CONTACT", contacts.get(0).getId()),
+          () -> assertEquals("new-token",
+              ReflectionTestUtils.getField(httpService, "accessToken")),
+          //Original request, token request, retried request
+          () -> assertEquals(3, server.requestCount())
+      );
+    }
+  }
+
+  private static boolean hasCause(Throwable throwable, Class<? extends Throwable> causeClass) {
+    for (Throwable t = throwable; t != null; t = t.getCause()) {
+      if (causeClass.isInstance(t)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Test
@@ -1744,11 +1990,17 @@ class SalesforceServiceImplTest {
   }
 
   private static class TestSalesforceServer implements AutoCloseable {
+    /**
+     * Status which makes the server fail the connection rather than send a response.
+     */
+    private static final int CONNECTION_FAILURE = -1;
+
     private final List<Integer> statuses;
     private final List<String> bodies;
     private final AtomicReference<String> requestUri = new AtomicReference<>();
     private final AtomicReference<String> method = new AtomicReference<>();
     private final AtomicReference<String> requestBody = new AtomicReference<>("");
+    private final AtomicReference<Headers> requestHeaders = new AtomicReference<>();
     private final AtomicInteger requestCount = new AtomicInteger();
     private HttpServer server;
 
@@ -1776,7 +2028,13 @@ class SalesforceServiceImplTest {
       String body = bodies.get(responseIndex);
       method.set(exchange.getRequestMethod());
       requestUri.set(exchange.getRequestURI().toString());
+      requestHeaders.set(exchange.getRequestHeaders());
       requestBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+
+      if (status == CONNECTION_FAILURE) {
+        //The server closes the connection without sending a response
+        throw new IOException("Simulated connection failure");
+      }
 
       if (body == null) {
         exchange.sendResponseHeaders(status, -1);
@@ -1806,7 +2064,10 @@ class SalesforceServiceImplTest {
       return requestBody.get();
     }
 
-    @SuppressWarnings("unused")
+    private String requestHeader(String name) {
+      return requestHeaders.get().getFirst(name);
+    }
+
     private int requestCount() {
       return requestCount.get();
     }

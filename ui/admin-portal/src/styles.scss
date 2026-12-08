@@ -13,36 +13,32 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
-@import "./scss/variables";
+@use "src/scss/bootstrap" as *;
 
-@import 'bootstrap/scss/bootstrap-reboot';
-@import 'bootstrap/scss/bootstrap';
+@use '@fortawesome/fontawesome-free/scss/fontawesome' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/brands' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/solid' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
+@use '@fortawesome/fontawesome-free/scss/regular' with ($fa-font-path: "@fortawesome/fontawesome-free/webfonts");
 
-$fa-font-path: "~@fortawesome/fontawesome-free/webfonts";
-@import '@fortawesome/fontawesome-free/scss/fontawesome.scss';
-@import '@fortawesome/fontawesome-free/scss/brands.scss';
-@import '@fortawesome/fontawesome-free/scss/solid.scss';
-@import '@fortawesome/fontawesome-free/scss/regular.scss';
+@use "./scss/common" as *;
+@use "./scss/page" as *;
+@use "./scss/chat" as *;
+@use "./scss/tag" as *;
 
-@import "./scss/common";
-@import "./scss/page";
-@import "./scss/chat";
-@import "./scss/tag";
-
-@import "./scss/btn";
-@import "scss/dragula";
+@use "./scss/btn" as *;
+@use "scss/dragula" as *;
+@use './scss/color-classes' as *;
+@use './scss/color-mixins' as *;
+@use './scss/support-colors' as *;
+@use './scss/typography-mixins' as *;
+@use './scss/typography-classes' as *;
+@use './scss/components/navbar' as *;
+@use './scss/components/ngb-modal' as *;
+@use './scss/components/ng-select' as *;
+@use './scss/components/ngb-datepicker' as *;
 @import "@ng-select/ng-select/themes/default.theme.css";
 @import "quill/dist/quill.snow.css";
 @import 'quill/dist/quill.bubble.css';
-@import './scss/color-classes';
-@import './scss/color-mixins';
-@import './scss/support-colors';
-@import './scss/typography-mixins';
-@import './scss/typography-classes';
-@import './scss/components/navbar';
-@import './scss/components/ngb-modal';
-@import './scss/components/ng-select';
-@import './scss/components/ngb-datepicker';
 
 body {
   padding-top: 5rem;
@@ -57,19 +53,19 @@ p {
   line-height: 1.5;
 }
 
-h1 {
+h1, .h1 {
   @include heading-lg;
 }
 
-h2 {
+h2, .h2 {
   @include heading-md;
 }
 
-h3 {
+h3, .h3 {
   @include heading-sm;
 }
 
-h4 {
+h4, .h4 {
   @include heading-xs;
 }
 

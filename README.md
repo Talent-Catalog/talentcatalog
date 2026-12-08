@@ -132,9 +132,9 @@ Download and install the latest of the following tools.
   ```
 
 - Node.js [https://nodejs.org/en/](https://nodejs.org/en/)
-    - This project requires **Node.js 20** 
-    - We currently pin Node 20.19.6 (via .nvmrc), which satisfies Angular 17’s Node 20.9+ 
-      requirement.
+    - This project requires **Node.js 24** 
+    - We currently pin Node 24.22.0 (via .nvmrc), which satisfies the Node requirements of
+      Angular 17 through 22 (Angular 22 requires Node 24.15+).
         - See [Angular Compatibility Table](https://angular.io/guide/versions)
         - See [Node.js Releases](https://nodejs.org/en/about/releases/)
 
@@ -151,7 +151,7 @@ Download and install the latest of the following tools.
         nvm install
         nvm use
         node -v 
-        # should output v20.19.6
+        # should output v24.22.0
         ```
       
     - **IntelliJ users**
@@ -529,6 +529,13 @@ into the server and serve through Apache Tomcat._
   log in to the admin portal in development.
 - Details about this user can be found in
   `org/talentcatalog/server/configuration/SystemAdminConfiguration.java`
+
+## Testing ##
+
+See the Testing page on the
+[GitHub wiki](https://github.com/Talent-Catalog/talentcatalog/wiki/Testing)
+for information on running and writing tests, generating coverage reports,
+and troubleshooting test failures.
 
 ## Upgrades ##
 

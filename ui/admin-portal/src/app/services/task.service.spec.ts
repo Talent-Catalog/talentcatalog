@@ -15,13 +15,15 @@
  */
 
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {TaskService, UpdateTaskRequest} from './task.service';
 import {environment} from '../../environments/environment';
 import {Task} from '../model/task';
 import {SearchResults} from '../model/search-results';
 import {SearchTaskRequest} from '../model/base';
 import {MockJob} from "../MockData/MockJob";
+import {expect} from 'vitest';
 
 describe('TaskService', () => {
   let service: TaskService;
@@ -49,8 +51,7 @@ describe('TaskService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [TaskService]
+      providers: [TaskService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     service = TestBed.inject(TaskService);
     httpMock = TestBed.inject(HttpTestingController);

@@ -1,0 +1,25 @@
+{
+  "name": "@tc/performance-playwright",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "perf:smoke": "playwright test tests/infrastructure --project=chromium --no-deps",
+    "perf:warmup": "playwright test tests/warmup --project=warmup",
+    "perf:test": "playwright test tests/journeys --project=chromium",
+    "perf:test:result": "tsx support/prepare-result.ts && playwright test tests/journeys --project=chromium --config=playwright.results.config.ts",
+    "perf:result:check": "npm run perf:result:typecheck && playwright test tests/infrastructure/performance-result.spec.ts tests/infrastructure/performance-result-reporter.spec.ts --project=chromium --no-deps",
+    "perf:list": "playwright test tests/journeys --project=chromium --list",
+    "perf:install": "playwright install chromium",
+    "perf:result:typecheck": "tsc --project tsconfig.performance-results.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@types/node": "20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "5.8.3"
+  }
+}

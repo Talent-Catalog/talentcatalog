@@ -1,8 +1,10 @@
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from "@angular/common/http/testing";
+import {HttpTestingController, provideHttpClientTesting} from "@angular/common/http/testing";
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {CasiAdminService} from './casi-admin.service';
 import {ListAction, ServiceList} from "../model/service-list";
+import {expect} from 'vitest';
 
 describe('CasiAdminService', () => {
   let service: CasiAdminService;
@@ -10,8 +12,7 @@ describe('CasiAdminService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CasiAdminService],
+      providers: [CasiAdminService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(CasiAdminService);

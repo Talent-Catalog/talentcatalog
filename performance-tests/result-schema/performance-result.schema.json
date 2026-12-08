@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TC staging performance result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "gitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "environment": {
+      "const": "staging"
+    },
+    "target": {
+      "const": "tbb"
+    },
+    "status": {
+      "enum": [
+        "SUCCESS",
+        "FAILED",
+        "INCOMPLETE"
+      ]
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/journey"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "gitSha",
+    "timestamp",
+    "environment",
+    "target",
+    "status",
+    "journeys"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCESS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "journeys": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "status": {
+                  "const": "SUCCESS"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "expectedRepetitions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "medianDurationMs": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/run"
+          }
+        },
+        "status": {
+          "enum": [
+            "SUCCESS",
+            "FAILED",
+            "INCOMPLETE"
+          ]
+        },
+        "issue": {
+          "enum": [
+            "INVALID_RESULT",
+            "MISSING_RESULT",
+            "TEST_FAILED",
+            "TEST_NOT_COMPLETED",
+            "INCOMPLETE_MEASUREMENTS"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "expectedRepetitions",
+        "medianDurationMs",
+        "runs",
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "SUCCESS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "medianDurationMs": {
+                "type": "number",
+                "minimum": 0
+              },
+              "runs": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "durationMs": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "issue"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repetition": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durationMs": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "apiTimings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/api(?:/(?:admin|candidate|job|saved-search|saved-search-candidate|saved-list|search|search-paged|details|list|count|api|candidate-saved-list|number|load|\\{id\\}))*$"
+              },
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "durationMs": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "status",
+              "durationMs"
+            ]
+          }
+        },
+        "httpFailures": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^/api(?:/(?:admin|candidate|job|saved-search|saved-search-candidate|saved-list|search|search-paged|details|list|count|api|candidate-saved-list|number|load|\\{id\\}))*$"
+                  },
+                  "status": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599
+                  }
+                },
+                "required": [
+                  "method",
+                  "path",
+                  "status"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^/api(?:/(?:admin|candidate|job|saved-search|saved-search-candidate|saved-list|search|search-paged|details|list|count|api|candidate-saved-list|number|load|\\{id\\}))*$"
+                  },
+                  "error": {
+                    "const": "NETWORK_ERROR"
+                  }
+                },
+                "required": [
+                  "method",
+                  "path",
+                  "error"
+                ]
+              }
+            ]
+          }
+        },
+        "incompleteApiTimings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/api(?:/(?:admin|candidate|job|saved-search|saved-search-candidate|saved-list|search|search-paged|details|list|count|api|candidate-saved-list|number|load|\\{id\\}))*$"
+              },
+              "reason": {
+                "enum": [
+                  "still-pending",
+                  "timing-unavailable"
+                ]
+              }
+            },
+            "required": [
+              "method",
+              "path",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "repetition",
+        "durationMs",
+        "apiTimings",
+        "httpFailures",
+        "incompleteApiTimings"
+      ]
+    }
+  }
+}

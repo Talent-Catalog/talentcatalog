@@ -1,9 +1,11 @@
 import {TestBed} from '@angular/core/testing';
 
 import {CandidatePropertyDefinitionService} from './candidate-property-definition.service';
-import {HttpClientTestingModule, HttpTestingController} from "@angular/common/http/testing";
+import {HttpTestingController, provideHttpClientTesting} from "@angular/common/http/testing";
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from "@angular/common/http";
 import {SpringDataCandidatePropertyDefinitionsPage} from "../model/candidate-property-definition";
 import {environment} from "../../environments/environment";
+import {expect} from 'vitest';
 
 describe('CandidatePropertyDefinitionService', () => {
   let service: CandidatePropertyDefinitionService;
@@ -12,7 +14,7 @@ describe('CandidatePropertyDefinitionService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
     });
     service = TestBed.inject(CandidatePropertyDefinitionService);
     httpMock = TestBed.inject(HttpTestingController);

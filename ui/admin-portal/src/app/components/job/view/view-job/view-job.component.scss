@@ -13,8 +13,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
-@import 'src/scss/color-mixins';
-@import 'src/scss/_color-classes.scss';
+@use 'src/scss/color-mixins' as *;
+@use 'src/scss/_color-classes' as *;
 
 .job-summary-container {
   background-color: color(gray, 100);

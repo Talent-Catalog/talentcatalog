@@ -1,5 +1,5 @@
-@import '../../../../scss/typography-mixins';
-@import '../../../../scss/color-mixins';
+@use '../../../../scss/typography-mixins' as *;
+@use '../../../../scss/color-mixins' as *;
 
 .tc-radio {
   margin-bottom: 0.5rem;

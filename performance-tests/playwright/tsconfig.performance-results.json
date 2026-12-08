@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "noEmit": true
+  },
+  "include": [
+    "support/**/*.ts",
+    "tests/infrastructure/performance-result*.spec.ts",
+    "playwright.results.config.ts"
+  ]
+}

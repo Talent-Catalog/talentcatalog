@@ -1,4 +1,5 @@
-@import './support-colors';
+@forward './support-colors';
+@use './support-colors' as *;
 
 // ==========================
 // TEXT COLOR MIXINS

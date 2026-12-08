@@ -15,12 +15,14 @@
  */
 
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {TranslationService} from './translation.service';
 import {environment} from '../../environments/environment';
 import {Translation} from '../model/translation';
 import {SearchResults} from '../model/search-results';
 import {TranslatedObject} from '../model/translated-object';
+import {expect} from 'vitest';
 
 describe('TranslationService', () => {
   let service: TranslationService;
@@ -41,8 +43,7 @@ describe('TranslationService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [TranslationService]
+      providers: [TranslationService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     service = TestBed.inject(TranslationService);
     httpMock = TestBed.inject(HttpTestingController);

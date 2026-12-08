@@ -13,30 +13,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 
 import {environment} from '../../environments/environment';
-import {
-  DependantsTravelInfoFormComponent
-} from '../components/form/family-doc-form/dependants-travel-info-form.component';
-import {
-  DependantsRefugeeStatusInfoFormComponent
-} from '../components/form/family-rsd-evidence-form/dependants-refugee-status-info-form.component';
-import {
-  TravelInfoFormComponent
-} from '../components/form/italy-travel-document-form/travel-info-form.component';
+import {DependantsTravelInfoFormComponent} from '../components/form/family-doc-form/dependants-travel-info-form.component';
+import {DependantsRefugeeStatusInfoFormComponent} from '../components/form/family-rsd-evidence-form/dependants-refugee-status-info-form.component';
+import {TravelInfoFormComponent} from '../components/form/italy-travel-document-form/travel-info-form.component';
 import {MyFirstFormComponent} from '../components/form/my-first-form/my-first-form.component';
-import {
-  RefugeeStatusInfoFormComponent
-} from '../components/form/rsd-evidence-form/refugee-status-info-form.component';
-import {
-  DependantsInfoFormData,
-  MyFirstFormData,
-  RefugeeStatusInfoFormData,
-  TravelDocType,
-  TravelInfoFormData
-} from '../model/form';
+import {RefugeeStatusInfoFormComponent} from '../components/form/rsd-evidence-form/refugee-status-info-form.component';
+import {DependantsInfoFormData, MyFirstFormData, RefugeeStatusInfoFormData, TravelDocType, TravelInfoFormData} from '../model/form';
 import {CandidateFormService} from './candidate-form.service';
 
 describe('CandidateFormService', () => {
@@ -47,7 +34,7 @@ describe('CandidateFormService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
 
     service = TestBed.inject(CandidateFormService);

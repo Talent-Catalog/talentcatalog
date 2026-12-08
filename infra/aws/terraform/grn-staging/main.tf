@@ -188,6 +188,12 @@ locals {
   }
 }
 
+# CloudWatch alarm notifications (TC-1526): looked up by name since the opc-staging root owns
+# the topic for this account. The opc-staging root must be applied first.
+data "aws_sns_topic" "opc_staging_alarms" {
+  name = "opc-staging-alarms"
+}
+
 # GRN staging: parallel deployment in OPC staging account, domain test.globalrefugee.net
 module "grn_staging" {
   source = "../"
@@ -228,6 +234,10 @@ module "grn_staging" {
 
   availability_zones = ["eu-west-2a", "eu-west-2b", "eu-west-2c"]
 
+  # CloudWatch alarm notifications (TC-1526)
+  cloudwatch_alarms_enabled = true
+  alarm_sns_topic_arn       = data.aws_sns_topic.opc_staging_alarms.arn
+
   # Redis cache (unique cluster id in same account)
   cache_enable          = true
   cache_cluster_id      = "grn-staging-cache"
@@ -237,9 +247,11 @@ module "grn_staging" {
   cache_port            = 6379
 
   # SSM-backed application parameters
-  cloudfront_enable                     = true
-  candidate_files_bucket                = "candidate-files.test.globalrefugee.net"
-  s3_bucket                             = "files.tbbtalent.org" # todo: confirm or set GRN bucket
+  cloudfront_enable      = true
+  candidate_files_bucket = "candidate-files.test.globalrefugee.net"
+  # Staging legacy bucket, used with the dev-tbb-app key for TBB-to-OPC migration rehearsal.
+  # Remove once all legacy TBB data is migrated to OPC (see issue #3324).
+  s3_bucket                             = "dev.files.tbbtalent.org"
   translations_bucket                   = "translations.test.globalrefugee.net"
   translations_folder                   = "translations"
   s3_region                             = "eu-west-2"

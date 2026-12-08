@@ -7,9 +7,11 @@ import {
   forwardRef,
   NgModule,
   NO_ERRORS_SCHEMA,
+  ChangeDetectionStrategy,
+  provideZoneChangeDetection
 } from '@angular/core';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
-import {TestBed, TestModuleMetadata} from '@angular/core/testing';
+import {TestBed, TestModuleMetadata, getTestBed} from '@angular/core/testing';
 import {CommonModule} from '@angular/common';
 
 
@@ -67,6 +69,8 @@ class ValueAccessorStubBase extends GenericStubBase implements ControlValueAcces
   `,
   inputs: ['type', 'dismissible'],
   outputs: ['closed'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcAlertStubComponent extends GenericStubBase {
   type: string;
@@ -93,6 +97,8 @@ class TcAlertStubComponent extends GenericStubBase {
   `,
   inputs: ['size', 'type', 'disabled', 'ariaLabel', 'title'],
   outputs: ['click'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcButtonStubComponent extends GenericStubBase {
   ariaLabel: any;
@@ -135,6 +141,8 @@ class TcButtonStubComponent extends GenericStubBase {
   `,
   inputs: ['title', 'actionText', 'disableAction', 'showCancel', 'icon', 'isError', 'cancelText', 'message'],
   outputs: ['onAction', 'onCancel'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcModalStubComponent extends GenericStubBase {
   title: string;
@@ -170,6 +178,8 @@ class TcModalStubComponent extends GenericStubBase {
       useExisting: forwardRef(() => TcInputStubComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcInputStubComponent extends ValueAccessorStubBase {
   ariaLabel: any;
@@ -209,6 +219,8 @@ class TcInputStubComponent extends ValueAccessorStubBase {
       useExisting: forwardRef(() => TcTextareaStubComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcTextareaStubComponent extends ValueAccessorStubBase {
   constructor() { super(['valueChange']); }
@@ -255,6 +267,8 @@ class TcTextareaStubComponent extends ValueAccessorStubBase {
     </ng-container>
   `,
   inputs: ['loading', 'type', 'holdTheLine'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcLoadingStubComponent extends GenericStubBase {
   loading: boolean = false;
@@ -267,6 +281,8 @@ class TcLoadingStubComponent extends GenericStubBase {
   // one component can match multiple selectors separated by commas
   selector: 'tc-icon, tc-field, tc-label, tc-tab, tc-tab-header, tc-tab-content, tc-card, tc-card-header',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class PassThroughTcStubComponent extends GenericStubBase {
   constructor() { super([]); }
@@ -277,6 +293,8 @@ class PassThroughTcStubComponent extends GenericStubBase {
   template: '<ng-content></ng-content>',
   inputs: ['activeTabId'],
   outputs: ['tabChanged'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcTabsStubComponent extends GenericStubBase {
   constructor() { super(['tabChanged']); }
@@ -288,6 +306,8 @@ class TcTabsStubComponent extends GenericStubBase {
   template: '<ng-content></ng-content>',
   inputs: ['name', 'striped', 'hover', 'totalElements', 'pageSize', 'pageNumber'],
   outputs: ['pageNumberChange', 'pageChange'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcTableStubComponent extends GenericStubBase {
   constructor() { super(['pageNumberChange', 'pageChange']); }
@@ -312,6 +332,8 @@ class TcTableStubComponent extends GenericStubBase {
   `,
   inputs: ['href', 'target', 'title'],
   outputs: ['click'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcLinkStubComponent extends GenericStubBase {
   href: any;
@@ -324,6 +346,8 @@ class TcLinkStubComponent extends GenericStubBase {
   selector: 'tc-description-list',
   template: '<ng-content></ng-content>',
   inputs: ['direction'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcDescriptionListStub extends GenericStubBase {
   constructor() { super([]); }
@@ -334,6 +358,8 @@ class TcDescriptionListStub extends GenericStubBase {
   selector: 'tc-description-item',
   template: '<ng-content></ng-content>',
   inputs: ['input', 'icon'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcDescriptionItemStub extends GenericStubBase {
   constructor() { super([]); }
@@ -364,6 +390,8 @@ class TcDescriptionItemStub extends GenericStubBase {
       useExisting: forwardRef(() => TcRadioStubComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class TcRadioStubComponent extends ValueAccessorStubBase {
   innerValue: any;
@@ -417,13 +445,36 @@ const REAL_COMPONENTS = new Set([
   'InputComponent',
 ]);
 
-const originalConfigure = TestBed.configureTestingModule.bind(TestBed);
-(TestBed.configureTestingModule as any) = (meta: TestModuleMetadata = {}) => {
-  const hasReal = [...(meta.declarations ?? []), ...(meta.imports ?? [])]
-    .some(d => REAL_COMPONENTS.has((d as any)?.name));
-  if (!hasReal) {
-    meta.imports = [...(meta.imports ?? []), GlobalCustomStubsModule];
-  }
-  meta.schemas = [...(meta.schemas ?? []), NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA];
-  return originalConfigure(meta);
-};
+// ADMIN_VITEST_PATCH_ONCE_V2:
+// Vitest setup and individual specs can call configureTestingModule multiple times.
+// Import the global stub module only once per TestBed lifetime to avoid NG0300.
+// The first configuration also retains this application's Zone-based change detection.
+const adminVitestPatchKey = '__tcAdminVitestPatchOnceV2';
+if (!(TestBed as any)[adminVitestPatchKey]) {
+  const originalConfigure = TestBed.configureTestingModule.bind(TestBed);
+  // Angular's automatic teardown resets the TestBed INSTANCE, not necessarily
+  // its static facade. Wrap the instance so our once-per-test state is reset.
+  const testBedInstance = getTestBed();
+  const originalInstanceReset = testBedInstance.resetTestingModule.bind(testBedInstance);
+  let firstConfiguration = true;
+
+  (testBedInstance.resetTestingModule as any) = (...args: any[]) => {
+    firstConfiguration = true;
+    return (originalInstanceReset as any)(...args);
+  };
+
+  (TestBed.configureTestingModule as any) = (meta: TestModuleMetadata = {}) => {
+    if (firstConfiguration) {
+      firstConfiguration = false;
+      const hasReal = [...(meta.declarations ?? []), ...(meta.imports ?? [])]
+        .some(d => REAL_COMPONENTS.has((d as any)?.name?.replace(/\d+$/, '')));
+      if (!hasReal) {
+        meta.imports = [...(meta.imports ?? []), GlobalCustomStubsModule];
+      }
+      meta.providers = [...(meta.providers ?? []), provideZoneChangeDetection()];
+    }
+    meta.schemas = [...new Set([...(meta.schemas ?? []), NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA])];
+    return originalConfigure(meta);
+  };
+  (TestBed as any)[adminVitestPatchKey] = true;
+}

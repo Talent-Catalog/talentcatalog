@@ -1,6 +1,6 @@
-@import 'src/scss/typography-mixins';
-@import 'src/scss/color-mixins';
-@import 'src/scss/support-colors';
+@use 'src/scss/typography-mixins' as *;
+@use 'src/scss/color-mixins' as *;
+@use 'src/scss/support-colors' as *;
 
 .tc-accordion-item {
   margin-top: 2rem;

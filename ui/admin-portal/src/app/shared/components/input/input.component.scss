@@ -1,7 +1,7 @@
-@import '../../../../scss/color-mixins';
-@import '../../../../scss/support-colors';
-@import '../../../../scss/typography-mixins';
-@import '../../../../scss/dropdown-styles';
+@use '../../../../scss/color-mixins' as *;
+@use '../../../../scss/support-colors' as *;
+@use '../../../../scss/typography-mixins' as *;
+@use '../../../../scss/dropdown-styles' as *;
 
 .form-input {
   @include paragraph-md;

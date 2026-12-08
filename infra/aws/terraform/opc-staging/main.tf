@@ -204,6 +204,11 @@ module "tc-plus-staging" {
 
   common_tags = local.common_tags
 
+  # Staging performance history
+  performance_history_enabled      = true
+  performance_history_bucket_name  = "opc-staging-performance-results"
+  performance_history_ci_user_name = "cicd-ecr-push"
+
   # ECS configuration
   app             = "tc-server"
   env             = "opc-staging"
@@ -215,8 +220,7 @@ module "tc-plus-staging" {
   fargate_memory  = 2048
 
   # Database configuration
-  # RDS creates a local database (tcplus), but the service currently connects to the legacy TBB
-  # database via spring_datasource_url below. It does not currently connect  to the OPC RDS instance.
+  # The service uses this stack's RDS instance (database tcplus).
   db_enable               = true
   db_public_access        = false
   db_multi_az             = false
@@ -229,10 +233,14 @@ module "tc-plus-staging" {
   # Vanta user data classification (TC-1524)
   db_vanta_tags = {
     VantaContainsUserData = "true"
-    VantaUserDataStored   = "Empty - migration target for TBB staging database"
+    VantaUserDataStored   = "Candidate and user account records migrated from TBB staging"
   }
 
   availability_zones = ["eu-west-2a", "eu-west-2b", "eu-west-2c"]
+
+  # CloudWatch alarm notifications (TC-1526)
+  cloudwatch_alarms_enabled = true
+  alarm_sns_topic_arn       = aws_sns_topic.alarms.arn
 
   # Redis cache configuration
   cache_enable          = true
@@ -244,7 +252,9 @@ module "tc-plus-staging" {
 
   # SSM-backed application parameters (stored in SSM, injected into ECS task)
   # Non-secrets: provided directly here
-  s3_bucket                             = "files.tbbtalent.org" # todo: confirm bucket name
+  # Staging legacy bucket, used with the dev-tbb-app key for TBB-to-OPC migration rehearsal.
+  # Remove once all legacy TBB data is migrated to OPC (see issue #3324).
+  s3_bucket                             = "dev.files.tbbtalent.org"
   translations_bucket                   = "translations.test.tctalent.org"
   translations_folder                   = "translations"
   s3_region                             = "eu-west-2"
@@ -265,9 +275,9 @@ module "tc-plus-staging" {
   sf_base_lightning_url                 = "https://talentbeyondboundaries--sfstaging.sandbox.lightning.force.com"
   sf_base_login_url                     = "https://test.salesforce.com/"
   spring_client_url                     = "-" # todo: confirm if used/needed
-  # Legacy TBB DB. This stack also creates an OPC RDS (unused while URL is set).
-  # To point the service at the OPC RDS instead, set spring_datasource_url = "" and apply; then restart ECS to pick up the new SSM value.
-  spring_datasource_url           = "jdbc:postgresql://tbbtalent-prod.cy7icd7y1lyr.us-east-1.rds.amazonaws.com:5432/tctalent"
+  # Empty URL: parameters.tf sets SPRING_DATASOURCE_URL from this stack's RDS
+  # endpoint and the tcplus database.
+  spring_datasource_url           = ""
   spring_datasource_username      = "tctalent"
   spring_db_pool_max              = "50"
   spring_db_pool_min              = "20"
@@ -323,4 +333,9 @@ terraform {
     dynamodb_table = "opc-terraform-locks"
     encrypt        = "true"
   }
+}
+
+output "performance_history" {
+  description = "Staging performance storage configuration for CI"
+  value       = module.tc-plus-staging.performance_history
 }

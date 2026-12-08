@@ -15,16 +15,13 @@
  */
 
 import {TestBed} from '@angular/core/testing';
-import {HttpClientTestingModule, HttpTestingController} from '@angular/common/http/testing';
-import {
-  CandidateAttachmentService,
-  ListByUploadTypeRequest,
-  SearchCandidateAttachmentsRequest,
-  UpdateCandidateAttachmentRequest
-} from './candidate-attachment.service';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
+import {CandidateAttachmentService, ListByUploadTypeRequest, SearchCandidateAttachmentsRequest, UpdateCandidateAttachmentRequest} from './candidate-attachment.service';
 import {environment} from '../../environments/environment';
 import {CandidateAttachment, CandidateAttachmentRequest} from '../model/candidate-attachment';
 import {UploadType} from "../model/task";
+import {expect} from 'vitest';
 
 describe('CandidateAttachmentService', () => {
   let service: CandidateAttachmentService;
@@ -33,8 +30,7 @@ describe('CandidateAttachmentService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CandidateAttachmentService]
+      providers: [CandidateAttachmentService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()]
     });
     service = TestBed.inject(CandidateAttachmentService);
     httpMock = TestBed.inject(HttpTestingController);
