@@ -651,3 +651,23 @@ variable "rds_disk_queue_depth_threshold" {
   description = "RDS DiskQueueDepth alarm threshold"
   default     = 10
 }
+
+### Staging performance history:
+
+variable "performance_history_enabled" {
+  type        = bool
+  description = "Enable staging performance history storage and CI access"
+  default     = false
+}
+
+variable "performance_history_bucket_name" {
+  type        = string
+  description = "S3 bucket name for staging performance history"
+  default     = null
+}
+
+variable "performance_history_ci_user_name" {
+  type        = string
+  description = "Existing IAM user used by GitHub Actions for staging performance storage"
+  default     = null
+}
