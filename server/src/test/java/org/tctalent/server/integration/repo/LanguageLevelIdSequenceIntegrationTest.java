@@ -20,7 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveLanguage;
 import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveLanguageLevel;
-import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveSavedList;
+import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveUser;
+import static org.tctalent.server.integration.helper.TestDataFactory.createSavedList;
 
 import jakarta.persistence.EntityManager;
 import java.io.IOException;
@@ -36,6 +37,7 @@ import org.tctalent.server.model.db.SavedList;
 import org.tctalent.server.repository.db.LanguageLevelRepository;
 import org.tctalent.server.repository.db.LanguageRepository;
 import org.tctalent.server.repository.db.SavedListRepository;
+import org.tctalent.server.repository.db.UserRepository;
 
 /**
  * Checks that LanguageLevel, and the entities whose sequences it and SavedListLink used to share
@@ -48,6 +50,7 @@ class LanguageLevelIdSequenceIntegrationTest extends BaseJpaIntegrationTest {
   @Autowired private LanguageLevelRepository languageLevelRepository;
   @Autowired private LanguageRepository languageRepository;
   @Autowired private SavedListRepository savedListRepository;
+  @Autowired private UserRepository userRepository;
 
   @BeforeAll
   public static void setup() throws IOException, InterruptedException {
@@ -77,7 +80,10 @@ class LanguageLevelIdSequenceIntegrationTest extends BaseJpaIntegrationTest {
   @Test
   @DisplayName("a new saved list still gets an id from saved_list_id_seq")
   void savedListUsesItsOwnSequence() {
-    SavedList savedList = createAndSaveSavedList(savedListRepository);
+    // createSavedList() uses user 1, which may not be in the database, so save a user to own it.
+    SavedList savedList = createSavedList();
+    savedList.setCreatedBy(createAndSaveUser(userRepository));
+    savedList = savedListRepository.save(savedList);
 
     assertEquals(queryLong("SELECT currval('saved_list_id_seq')"), savedList.getId());
   }
