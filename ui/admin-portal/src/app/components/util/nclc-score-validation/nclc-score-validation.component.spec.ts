@@ -17,7 +17,8 @@
 import {By} from '@angular/platform-browser';
 import {NclcScoreValidationComponent} from "./nclc-score-validation.component";
 import {ComponentFixture, fakeAsync, TestBed, tick} from "@angular/core/testing";
-import {FormsModule, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup} from "@angular/forms";
+import {ChangeDetectionStrategy, Component} from "@angular/core";
 import {expect} from 'vitest';
 
 describe('NclcScoreValidationComponent', () => {
@@ -88,4 +89,48 @@ describe('NclcScoreValidationComponent', () => {
         fixture.detectChanges();
         expect(fixture.debugElement.query(By.css('.alert-warning'))).toBeNull();
     }));
+});
+
+@Component({
+    template: `
+      <form [formGroup]="form">
+        <app-nclc-score-validation [control]="form.controls.score"></app-nclc-score-validation>
+      </form>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
+})
+class NclcScoreValidationComponentHost {
+    form = new UntypedFormGroup({score: new UntypedFormControl('4')});
+}
+
+describe('NclcScoreValidationComponent in a parent reactive form', () => {
+    let fixture: ComponentFixture<NclcScoreValidationComponentHost>;
+    let host: NclcScoreValidationComponentHost;
+    let input: HTMLInputElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            declarations: [NclcScoreValidationComponentHost, NclcScoreValidationComponent],
+            imports: [FormsModule, ReactiveFormsModule]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(NclcScoreValidationComponentHost);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        input = fixture.debugElement.query(By.css('tc-input input')).nativeElement;
+    });
+
+    it('should show the parent control value in the input', () => {
+        expect(input.value).toBe('4');
+    });
+
+    it('should pass a typed valid score to the parent form without marking it dirty', () => {
+        input.value = '5';
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(host.form.value).toEqual({score: '5'});
+        expect(host.form.pristine).toBe(true);
+    });
 });
