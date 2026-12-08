@@ -15,10 +15,11 @@
  */
 
 import {DatePickerComponent} from "./date-picker.component";
-import {ComponentFixture, TestBed} from "@angular/core/testing";
-import {AbstractControl, FormsModule, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
-import {NgbDatepickerModule} from "@ng-bootstrap/ng-bootstrap";
-import {DebugElement} from "@angular/core";
+import {ComponentFixture, fakeAsync, TestBed, tick} from "@angular/core/testing";
+import {AbstractControl, FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup} from "@angular/forms";
+import {NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerModule} from "@ng-bootstrap/ng-bootstrap";
+import {CustomDateAdapter, CustomDateParserFormatter} from "../../../util/date-adapter/ngb-date-adapter";
+import {ChangeDetectionStrategy, Component, DebugElement} from "@angular/core";
 import {By} from "@angular/platform-browser";
 import {expect, vi} from 'vitest';
 
@@ -128,4 +129,73 @@ describe('DatePickerComponent', () => {
         expect(component.clear).toHaveBeenCalled();
     });
 
+});
+
+@Component({
+    template: `
+      <form [formGroup]="form">
+        <app-date-picker [control]="form.controls.date"></app-date-picker>
+      </form>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
+})
+class DatePickerHostComponent {
+    form = new UntypedFormGroup({date: new UntypedFormControl('2020-01-01')});
+}
+
+describe('DatePickerComponent in a parent reactive form', () => {
+    let fixture: ComponentFixture<DatePickerHostComponent>;
+    let host: DatePickerHostComponent;
+    let input: HTMLInputElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            declarations: [DatePickerHostComponent, DatePickerComponent],
+            imports: [FormsModule, ReactiveFormsModule, NgbDatepickerModule],
+            providers: [
+                {provide: NgbDateAdapter, useClass: CustomDateAdapter},
+                {provide: NgbDateParserFormatter, useClass: CustomDateParserFormatter}
+            ]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(DatePickerHostComponent);
+        host = fixture.componentInstance;
+    });
+
+    function render() {
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        input = fixture.debugElement.query(By.css('input[name="dp"]')).nativeElement;
+    }
+
+    it('should show the parent control value in the input', fakeAsync(() => {
+        render();
+        expect(input.value).toBe('2020-01-01');
+    }));
+
+    it('should pass a typed valid date to the parent form without marking it dirty', fakeAsync(() => {
+        render();
+        input.value = '2024-07-01';
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(host.form.value).toEqual({date: '2024-07-01'});
+        expect(host.form.pristine).toBe(true);
+    }));
+
+    it('should pass a date picked from the calendar to the parent form and mark it dirty', fakeAsync(() => {
+        render();
+        fixture.debugElement.query(By.css('.btn-primary')).nativeElement.click();
+        fixture.detectChanges();
+        tick();
+
+        const day = Array.from(document.querySelectorAll<HTMLElement>('.ngb-dp-day:not(.hidden)'))
+            .find(el => el.textContent.trim() === '15');
+        day.click();
+        fixture.detectChanges();
+        tick();
+
+        expect(host.form.value).toEqual({date: '2020-01-15'});
+        expect(host.form.dirty).toBe(true);
+    }));
 });
