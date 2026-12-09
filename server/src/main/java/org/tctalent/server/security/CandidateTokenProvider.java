@@ -137,12 +137,12 @@ public class CandidateTokenProvider implements InitializingBean {
                 .getPayload();
 
         boolean restrictCandidateOccupations = "true".equals(claims.get("RestrictCandidateOccupations", String.class));
-        List<?> ids = claims.get("CandidateOccupations", List.class);
+        ArrayList ids = claims.get("CandidateOccupations", ArrayList.class);
 
         return new CvClaims(claims.getSubject(), restrictCandidateOccupations, toList(ids));
     }
 
-    private List<Long> toList(List<?> ids) {
+    private List<Long> toList(ArrayList ids) {
         ArrayList<Long> longs = new ArrayList<>();
         if( ids != null) {
             for (Object id : ids) {

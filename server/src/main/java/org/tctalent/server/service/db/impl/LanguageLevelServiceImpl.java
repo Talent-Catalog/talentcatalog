@@ -16,6 +16,7 @@
 
 package org.tctalent.server.service.db.impl;
 
+import io.jsonwebtoken.lang.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -23,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.tctalent.server.exception.EntityExistsException;
 import org.tctalent.server.exception.EntityReferencedException;
 import org.tctalent.server.exception.NoSuchObjectException;
@@ -120,7 +120,7 @@ public class LanguageLevelServiceImpl implements LanguageLevelService {
     public boolean deleteLanguageLevel(long id) throws EntityReferencedException {
         LanguageLevel languageLevel = languageLevelRepository.findById(id).orElse(null);
         List<CandidateLanguage> candidateLanguages = candidateLanguageRepository.findByLanguageLevelId(id);
-        if (!CollectionUtils.isEmpty(candidateLanguages)){
+        if (!Collections.isEmpty(candidateLanguages)){
             throw new EntityReferencedException("language level");
         }
         if (languageLevel != null) {

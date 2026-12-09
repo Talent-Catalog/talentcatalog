@@ -18,7 +18,6 @@ package org.tctalent.server.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
@@ -127,11 +126,6 @@ public class JwtTokenProvider implements InitializingBean {
             LogBuilder.builder(log)
                 .action("validateToken")
                 .message("JWT claims string is empty: " + ex.getMessage())
-                .logError();
-        } catch (JwtException ex) {
-            LogBuilder.builder(log)
-                .action("validateToken")
-                .message("Invalid JWT token: " + ex.getMessage())
                 .logError();
         }
         return false;

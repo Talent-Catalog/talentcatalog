@@ -18,6 +18,7 @@ package org.tctalent.server.repository.db;
 
 import static org.tctalent.server.util.locale.LocaleHelper.getOffsetDateTime;
 
+import io.jsonwebtoken.lang.Collections;
 import jakarta.persistence.criteria.Fetch;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -32,7 +33,6 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.lang.Nullable;
-import org.springframework.util.CollectionUtils;
 import org.tctalent.server.model.db.Candidate;
 import org.tctalent.server.model.db.CandidateAttachment;
 import org.tctalent.server.model.db.CandidateEducation;
@@ -159,14 +159,14 @@ public class CandidateSpecification {
             }
 
             // STATUS SEARCH
-            if (!CollectionUtils.isEmpty(request.getStatuses())) {
+            if (!Collections.isEmpty(request.getStatuses())) {
                 List<CandidateStatus> statuses = request.getStatuses();
                 conjunction = cb.and(conjunction,
                     cb.isTrue(candidate.get("status").in(statuses)));
             }
 
             // Occupations SEARCH
-            if (!CollectionUtils.isEmpty(request.getOccupationIds())) {
+            if (!Collections.isEmpty(request.getOccupationIds())) {
                 candidateOccupations = candidateOccupations != null ? candidateOccupations: candidate.join("candidateOccupations", JoinType.LEFT);
                 occupation = occupation != null ? occupation : candidateOccupations.join("occupation", JoinType.LEFT);
 
@@ -197,7 +197,7 @@ public class CandidateSpecification {
             }
 
             // NATIONALITY SEARCH
-            if (!CollectionUtils.isEmpty(request.getNationalityIds())) {
+            if (!Collections.isEmpty(request.getNationalityIds())) {
                 if (request.getNationalitySearchType() == null || SearchType.or.equals(request.getNationalitySearchType())) {
                     conjunction = cb.and(conjunction,
                             cb.isTrue(candidate.get("nationality").get("id").in(request.getNationalityIds()))
@@ -211,7 +211,7 @@ public class CandidateSpecification {
             // COUNTRY SEARCH - taking into account user source country limitations
             // If request ids is NOT EMPTY we can just accept them because the options
             // presented to the user will be limited to the allowed source countries
-            if (!CollectionUtils.isEmpty(request.getCountryIds())) {
+            if (!Collections.isEmpty(request.getCountryIds())) {
                 if (request.getCountrySearchType() == null || SearchType.or.equals(request.getCountrySearchType())) {
                     conjunction = cb.and(conjunction,
                         cb.isTrue(candidate.get("country").get("id").in(request.getCountryIds()))
@@ -221,21 +221,21 @@ public class CandidateSpecification {
                 }
             // If request ids IS EMPTY only show source countries
             } else if (loggedInUser != null &&
-                    !CollectionUtils.isEmpty(loggedInUser.getSourceCountries())) {
+                    !Collections.isEmpty(loggedInUser.getSourceCountries())) {
                 conjunction = cb.and(conjunction,
                         cb.isTrue(candidate.get("country").in(loggedInUser.getSourceCountries()))
                 );
             }
 
             // PARTNER SEARCH
-            if (!CollectionUtils.isEmpty(request.getPartnerIds())) {
+            if (!Collections.isEmpty(request.getPartnerIds())) {
                 conjunction = cb.and(conjunction,
                     cb.isTrue(user.get("partner").get("id").in(request.getPartnerIds()))
                 );
             }
 
             // SURVEY TYPE SEARCH
-            if (!CollectionUtils.isEmpty(request.getSurveyTypeIds())) {
+            if (!Collections.isEmpty(request.getSurveyTypeIds())) {
                 conjunction = cb.and(conjunction,
                         cb.isTrue(candidate.get("surveyType").get("id").in(request.getSurveyTypeIds()))
                 );
@@ -310,7 +310,7 @@ public class CandidateSpecification {
             }
 
             // UNHCR STATUSES
-            if (!CollectionUtils.isEmpty(request.getUnhcrStatuses())) {
+            if (!Collections.isEmpty(request.getUnhcrStatuses())) {
                 List<UnhcrStatus> statuses = request.getUnhcrStatuses();
                 conjunction = cb.and(conjunction,
                     cb.isTrue(candidate.get("unhcrStatus").in(statuses))
@@ -363,7 +363,7 @@ public class CandidateSpecification {
             }
 
             // MAJOR SEARCH
-            if (!CollectionUtils.isEmpty(request.getEducationMajorIds())) {
+            if (!Collections.isEmpty(request.getEducationMajorIds())) {
                 candidateEducations = candidateEducations == null ? candidate.join("candidateEducations", JoinType.LEFT) : candidateEducations;
 
                 Join<CandidateEducation, EducationMajor> major = candidateEducations.join("educationMajor", JoinType.LEFT);
@@ -414,7 +414,7 @@ public class CandidateSpecification {
             */
             SearchType listAnySearchType = request.getListAnySearchType();
             final List<Long> listAnyIds = request.getListAnyIds();
-            if (!CollectionUtils.isEmpty(listAnyIds)) {
+            if (!Collections.isEmpty(listAnyIds)) {
                 Subquery<Candidate> sq = query.subquery(Candidate.class);
                 Root<CandidateSavedList> csl = sq.from(CandidateSavedList.class);
                 sq.select(csl.get("candidate")).where(
@@ -439,7 +439,7 @@ public class CandidateSpecification {
             */
             SearchType listAllSearchType = request.getListAllSearchType();
             final List<Long> listAllIds = request.getListAllIds();
-            if (!CollectionUtils.isEmpty(listAllIds)) {
+            if (!Collections.isEmpty(listAllIds)) {
                 for (Long listAllId : listAllIds) {
                     Subquery<Candidate> sq = query.subquery(Candidate.class);
                     Root<CandidateSavedList> csl = sq.from(CandidateSavedList.class);

@@ -16,12 +16,12 @@
 
 package org.tctalent.server.repository.db;
 
+import io.jsonwebtoken.lang.Collections;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.util.CollectionUtils;
 import org.tctalent.server.model.db.Role;
 import org.tctalent.server.model.db.User;
 import org.tctalent.server.request.user.SearchUserRequest;
@@ -55,7 +55,7 @@ public class UserSpecification {
             }
 
             // ROLE SEARCH
-            if (CollectionUtils.isEmpty(request.getRole())) {
+            if (Collections.isEmpty(request.getRole())) {
                 //If no roles specified, just exclude candidate users.
                 conjunction = cb.and(conjunction,
                     cb.notEqual(user.get("role"), Role.user)

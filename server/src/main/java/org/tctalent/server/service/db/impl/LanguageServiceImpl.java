@@ -18,6 +18,7 @@ package org.tctalent.server.service.db.impl;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
+import io.jsonwebtoken.lang.Collections;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,7 +37,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.tctalent.server.exception.EntityExistsException;
 import org.tctalent.server.exception.EntityReferencedException;
 import org.tctalent.server.exception.NoSuchObjectException;
@@ -289,7 +289,7 @@ public class LanguageServiceImpl implements LanguageService {
     public boolean deleteLanguage(long id) throws EntityReferencedException {
         Language language = languageRepository.findById(id).orElse(null);
         List<CandidateLanguage> candidateLanguages = candidateLanguageRepository.findByLanguageId(id);
-        if (!CollectionUtils.isEmpty(candidateLanguages)){
+        if (!Collections.isEmpty(candidateLanguages)){
             throw new EntityReferencedException("language");
         }
         if (language != null) {

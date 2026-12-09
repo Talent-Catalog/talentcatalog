@@ -16,6 +16,7 @@
 
 package org.tctalent.server.service.db.impl;
 
+import io.jsonwebtoken.lang.Collections;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +31,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.tctalent.server.exception.EntityExistsException;
 import org.tctalent.server.exception.EntityReferencedException;
 import org.tctalent.server.exception.NoSuchObjectException;
@@ -209,7 +209,7 @@ public class CountryServiceImpl implements CountryService, InitializingBean {
         dropCache();
         Country country = countryRepository.findById(id).orElse(null);
         List<Candidate> candidates = candidateRepository.findByCountryId(id);
-        if (!CollectionUtils.isEmpty(candidates)){
+        if (!Collections.isEmpty(candidates)){
             throw new EntityReferencedException("country");
         }
         if (country != null) {
