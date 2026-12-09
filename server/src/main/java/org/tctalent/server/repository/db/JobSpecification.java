@@ -16,7 +16,6 @@
 
 package org.tctalent.server.repository.db;
 
-import io.jsonwebtoken.lang.Collections;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Fetch;
 import jakarta.persistence.criteria.Join;
@@ -32,6 +31,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.CollectionUtils;
 import org.tctalent.server.model.db.JobChat;
 import org.tctalent.server.model.db.JobChatType;
 import org.tctalent.server.model.db.JobOpportunityStage;
@@ -104,7 +104,7 @@ public class JobSpecification {
 
             // STAGE
             List<JobOpportunityStage> stages = request.getStages();
-            if (!Collections.isEmpty(stages)) {
+            if (!CollectionUtils.isEmpty(stages)) {
                 conjunction = cb.and(conjunction,
                     cb.isTrue(job.get("stage").in(stages)));
                 isStageFilterActive = true;
@@ -112,7 +112,7 @@ public class JobSpecification {
 
             // DESTINATION
             List<Long> destinationIds = request.getDestinationIds();
-            if (!Collections.isEmpty(destinationIds)) {
+            if (!CollectionUtils.isEmpty(destinationIds)) {
                 conjunction = cb.and(conjunction,
                     cb.isTrue(job.get("country").get("id").in(destinationIds)));
             }

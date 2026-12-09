@@ -19,13 +19,12 @@ package org.tctalent.server.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import java.security.Key;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.crypto.SecretKey;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -55,7 +54,7 @@ public class CandidateTokenProvider implements InitializingBean {
     @Value("${jwt.secret}")
     private String jwtSecretBase64;
 
-    private Key jwtSecret;
+    private SecretKey jwtSecret;
 
     @Override
     public void afterPropertiesSet() {
@@ -77,10 +76,10 @@ public class CandidateTokenProvider implements InitializingBean {
         Date expiryDate = new Date(now.getTime() + expiryTimeInDays * 24 * 60 * 60 * 1000);
 
         return Jwts.builder()
-                .setSubject(candidateNumber)
-                .setIssuedAt(new Date())
-                .setExpiration(expiryDate)
-                .signWith(jwtSecret, SignatureAlgorithm.HS256)
+                .subject(candidateNumber)
+                .issuedAt(new Date())
+                .expiration(expiryDate)
+                .signWith(jwtSecret, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -97,12 +96,12 @@ public class CandidateTokenProvider implements InitializingBean {
         Date expiryDate = new Date(now.getTime() + expiryTimeInDays * 24 * 60 * 60 * 1000);
 
         return Jwts.builder()
-                .setSubject(claims.candidateNumber())
+                .subject(claims.candidateNumber())
                 .claim("RestrictCandidateOccupations", String.valueOf(claims.restrictCandidateOccupations()))
                 .claim("CandidateOccupations", claims.candidateOccupationIds())
-                .setIssuedAt(new Date())
-                .setExpiration(expiryDate)
-                .signWith(jwtSecret, SignatureAlgorithm.HS256)
+                .issuedAt(new Date())
+                .expiration(expiryDate)
+                .signWith(jwtSecret, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -114,11 +113,11 @@ public class CandidateTokenProvider implements InitializingBean {
      * @throws JwtException if there are any problems with the token.
      */
     public String getCandidateNumberFromToken(String token) throws JwtException {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(jwtSecret)
+        Claims claims = Jwts.parser()
+                .verifyWith(jwtSecret)
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
 
         return claims.getSubject();
     }
@@ -131,19 +130,19 @@ public class CandidateTokenProvider implements InitializingBean {
      * @throws JwtException if there are any problems with the token.
      */
     public CvClaims getCvClaimsFromToken(String token) throws JwtException {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(jwtSecret)
+        Claims claims = Jwts.parser()
+                .verifyWith(jwtSecret)
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
 
         boolean restrictCandidateOccupations = "true".equals(claims.get("RestrictCandidateOccupations", String.class));
-        ArrayList ids = claims.get("CandidateOccupations", ArrayList.class);
+        List<?> ids = claims.get("CandidateOccupations", List.class);
 
         return new CvClaims(claims.getSubject(), restrictCandidateOccupations, toList(ids));
     }
 
-    private List<Long> toList(ArrayList ids) {
+    private List<Long> toList(List<?> ids) {
         ArrayList<Long> longs = new ArrayList<>();
         if( ids != null) {
             for (Object id : ids) {

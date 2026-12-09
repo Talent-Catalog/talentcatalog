@@ -49,9 +49,11 @@ ext {
     mapstructVersion = "1.6.3"
     lombokMapstructBindingVersion = "0.2.0"
     awsSdkVersion = "2.42.15"
-    //Note that there are breaking changes in jjwt 0.12 and 0.13. Fairly minor though.
-    //If you upgrade you will get some compile errors which should be easy to fix. JC
-    jjwtVersion = "0.11.2"
+    //Login, candidate and CV tokens must stay compatible across jjwt upgrades, so that
+    //existing sessions and CV links survive a deploy. See JwtTokenCompatibilityTest.
+    jjwtVersion = "0.13.0"
+    //The jjwt release before the 0.13 upgrade. Only used by JwtLegacyLibraryCompatibilityTest.
+    jjwtLegacyVersion = "0.11.2"
 }
 
 java {
@@ -88,6 +90,13 @@ configurations {
     //See https://stackoverflow.com/questions/76706612/standard-commons-logging-discovery-in-action-with-spring-jcl
     configureEach {
         exclude group: 'commons-logging', module: 'commons-logging'
+    }
+
+    //Old jjwt jars, kept off every classpath. JwtLegacyLibraryCompatibilityTest loads them in an
+    //isolated class loader to check that the previous jjwt release accepts our tokens.
+    jjwtLegacy {
+        canBeConsumed = false
+        transitive = false
     }
 }
 
@@ -204,8 +213,12 @@ dependencies {
     // Public API used by application code.
     implementation("io.jsonwebtoken:jjwt-api:$jjwtVersion")
     // Runtime implementation and Jackson JSON support.
+    // jjwt-jackson uses Jackson 2. jjwt has no Jackson 3 module yet.
     runtimeOnly("io.jsonwebtoken:jjwt-impl:$jjwtVersion")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:$jjwtVersion")
+    jjwtLegacy("io.jsonwebtoken:jjwt-api:$jjwtLegacyVersion")
+    jjwtLegacy("io.jsonwebtoken:jjwt-impl:$jjwtLegacyVersion")
+    jjwtLegacy("io.jsonwebtoken:jjwt-jackson:$jjwtLegacyVersion")
 
     //Spring Boot 4 uses Jackson 3 (tools.jackson). Jackson 2 (com.fasterxml.jackson) is still used
     //directly by some of our code and by some libraries. Its version is managed by Spring Boot.
@@ -291,6 +304,10 @@ jacoco {
 }
 test {
     useJUnitPlatform()
+    //Path of the old jjwt jars, for JwtLegacyLibraryCompatibilityTest.
+    def jjwtLegacyJars = configurations.jjwtLegacy
+    inputs.files(jjwtLegacyJars).withPropertyName('jjwtLegacyJars').withNormalizer(ClasspathNormalizer)
+    jvmArgumentProviders.add({ ["-Djjwt.legacy.classpath=${jjwtLegacyJars.asPath}"] } as CommandLineArgumentProvider)
     if (isDev){
         finalizedBy jacocoTestReport
     }

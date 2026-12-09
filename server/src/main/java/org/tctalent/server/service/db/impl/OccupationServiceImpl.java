@@ -16,7 +16,6 @@
 
 package org.tctalent.server.service.db.impl;
 
-import io.jsonwebtoken.lang.Collections;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -25,6 +24,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.tctalent.server.exception.EntityExistsException;
 import org.tctalent.server.exception.EntityReferencedException;
 import org.tctalent.server.exception.NoSuchObjectException;
@@ -126,7 +126,7 @@ public class OccupationServiceImpl implements OccupationService {
     public boolean deleteOccupation(long id) throws EntityReferencedException {
         Occupation occupation = occupationRepository.findById(id).orElse(null);
         List<CandidateOccupation> candidateOccupations = candidateOccupationRepository.findByOccupationId(id);
-        if (!Collections.isEmpty(candidateOccupations)){
+        if (!CollectionUtils.isEmpty(candidateOccupations)){
             throw new EntityReferencedException("occupation");
         }
         if (occupation != null) {

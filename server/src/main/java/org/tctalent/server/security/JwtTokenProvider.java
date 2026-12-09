@@ -18,15 +18,15 @@ package org.tctalent.server.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
-import java.security.Key;
 import java.util.Date;
+import javax.crypto.SecretKey;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
@@ -57,7 +57,7 @@ public class JwtTokenProvider implements InitializingBean {
     @Value("${jwt.expirationInMs}")
     private int jwtExpirationInMs;
 
-    private Key jwtSecret;
+    private SecretKey jwtSecret;
 
     @Override
     public void afterPropertiesSet() {
@@ -82,26 +82,26 @@ public class JwtTokenProvider implements InitializingBean {
         }
 
         return Jwts.builder()
-                .setSubject(subject)
-                .setIssuedAt(new Date())
-                .setExpiration(expiryDate)
-                .signWith(jwtSecret, SignatureAlgorithm.HS512)
+                .subject(subject)
+                .issuedAt(new Date())
+                .expiration(expiryDate)
+                .signWith(jwtSecret, Jwts.SIG.HS512)
                 .compact();
     }
 
     public String getUsernameFromJwt(String token) {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(jwtSecret)
+        Claims claims = Jwts.parser()
+                .verifyWith(jwtSecret)
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
 
         return claims.getSubject();
     }
 
     public boolean validateToken(String authToken) {
         try {
-            Jwts.parserBuilder().setSigningKey(jwtSecret).build().parseClaimsJws(authToken);
+            Jwts.parser().verifyWith(jwtSecret).build().parseSignedClaims(authToken);
             return true;
         } catch (SignatureException ex) {
             LogBuilder.builder(log)
@@ -127,6 +127,11 @@ public class JwtTokenProvider implements InitializingBean {
             LogBuilder.builder(log)
                 .action("validateToken")
                 .message("JWT claims string is empty: " + ex.getMessage())
+                .logError();
+        } catch (JwtException ex) {
+            LogBuilder.builder(log)
+                .action("validateToken")
+                .message("Invalid JWT token: " + ex.getMessage())
                 .logError();
         }
         return false;
