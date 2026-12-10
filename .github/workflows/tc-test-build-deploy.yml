@@ -175,3 +175,12 @@ jobs:
     # makes the intent obvious to future maintainers.
     if: ${{ needs.build-and-deploy.result == 'success' }}
     uses: ./.github/workflows/tc-staging-validation.yml
+    secrets:
+      PLAYWRIGHT_PERF_USERNAME: ${{ secrets.PLAYWRIGHT_PERF_USERNAME }}
+      PLAYWRIGHT_PERF_PASSWORD: ${{ secrets.PLAYWRIGHT_PERF_PASSWORD }}
+      PLAYWRIGHT_PERF_JOB_ID: ${{ secrets.PLAYWRIGHT_PERF_JOB_ID }}
+      PLAYWRIGHT_PERF_JOB_KEYWORD: ${{ secrets.PLAYWRIGHT_PERF_JOB_KEYWORD }}
+      PLAYWRIGHT_PERF_CANDIDATE_NUMBER: ${{ secrets.PLAYWRIGHT_PERF_CANDIDATE_NUMBER }}
+      PLAYWRIGHT_PERF_SAVED_SEARCH_ID: ${{ secrets.PLAYWRIGHT_PERF_SAVED_SEARCH_ID }}
+      AWS_ACCESS_KEY_ID_OPC_STAGING: ${{ secrets.AWS_ACCESS_KEY_ID_OPC_STAGING }}
+      AWS_SECRET_ACCESS_KEY_OPC_STAGING: ${{ secrets.AWS_SECRET_ACCESS_KEY_OPC_STAGING }}
