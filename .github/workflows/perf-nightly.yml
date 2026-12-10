@@ -4,6 +4,13 @@ on:
     - cron: "0 1 * * *"   # 01:00 UTC daily
   workflow_dispatch:
 
+# Share the staging deployment lock so Gatling cannot overlap measurements.
+# Lock the caller workflow, not individual reusable jobs or nightly shards.
+concurrency:
+  group: tc-staging-deploy-validation
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   nightly-shards:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

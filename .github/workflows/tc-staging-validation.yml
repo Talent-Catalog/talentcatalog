@@ -81,3 +81,14 @@ jobs:
       # before writing healthy history. For now, save only provisional samples.
       - name: Validate and save provisional performance history
         run: npm run perf:history:save -- test-results/performance-result.json
+
+      # Retain only the sanitized reporter output, including on rejected results
+      # or S3 upload failures. Never publish raw journey attachments or screenshots.
+      - name: Upload sanitized performance result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-performance-result
+          path: performance-tests/playwright/test-results/performance-result.json
+          retention-days: 7
+          if-no-files-found: ignore
