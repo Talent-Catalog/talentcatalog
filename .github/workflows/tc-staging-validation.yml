@@ -1,14 +1,17 @@
-# Run Staging Validation Only After Deployment Completes.
+# Collect performance results only after successful staging deployment.
 name: TC Staging Validation
 
 on:
-  # Called automatically by tc-test-build-deploy.yml after deployment succeeds.
   workflow_call:
-
-  # Keep manual execution available if required.
-  #
-  # This is useful while building/debugging the validation pipeline.
-  # Later tickets can add the real readiness and performance checks here.
+    secrets:
+      PLAYWRIGHT_PERF_USERNAME: {required: true}
+      PLAYWRIGHT_PERF_PASSWORD: {required: true}
+      PLAYWRIGHT_PERF_JOB_ID: {required: true}
+      PLAYWRIGHT_PERF_JOB_KEYWORD: {required: true}
+      PLAYWRIGHT_PERF_CANDIDATE_NUMBER: {required: true}
+      PLAYWRIGHT_PERF_SAVED_SEARCH_ID: {required: true}
+      AWS_ACCESS_KEY_ID_OPC_STAGING: {required: true}
+      AWS_SECRET_ACCESS_KEY_OPC_STAGING: {required: true}
   workflow_dispatch:
 
 permissions:
@@ -16,19 +19,76 @@ permissions:
 
 jobs:
   staging-validation:
+    if: github.ref == 'refs/heads/staging'
     name: Staging Validation
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
+    # Manual runs share the deployment lock; the calling workflow already holds it.
+    concurrency:
+      group: ${{ github.event_name == 'workflow_dispatch' && 'tc-staging-deploy-validation' || format('tc-staging-performance-{0}', github.run_id) }}
+      cancel-in-progress: false
+      queue: max
+    defaults:
+      run:
+        shell: bash
+        working-directory: performance-tests/playwright
+    env:
+      EXPECTED_SHA: ${{ github.sha }}
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # Give TC time to settle after deployment and Redis reboots.
-      - name: Wait 3 minutes for staging to settle
+      - name: Wait for staging to settle
         run: sleep 180
 
-      - name: Verify staging Git SHA
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install performance test dependencies
+        run: |
+          npm ci
+          npm run perf:history:check
+          npx playwright install --with-deps chromium
+
+      - name: Measure verified staging performance
         env:
-          EXPECTED_SHA: ${{ github.sha }}
-        run: bash .github/scripts/verify-staging-sha.sh
+          PLAYWRIGHT_PERF_GIT_SHA: ${{ env.EXPECTED_SHA }}
+          PLAYWRIGHT_PERF_ENVIRONMENT: staging
+          PLAYWRIGHT_PERF_TARGET: tbb
+          PLAYWRIGHT_PERF_USERNAME: ${{ secrets.PLAYWRIGHT_PERF_USERNAME }}
+          PLAYWRIGHT_PERF_PASSWORD: ${{ secrets.PLAYWRIGHT_PERF_PASSWORD }}
+          PLAYWRIGHT_PERF_JOB_ID: ${{ secrets.PLAYWRIGHT_PERF_JOB_ID }}
+          PLAYWRIGHT_PERF_JOB_KEYWORD: ${{ secrets.PLAYWRIGHT_PERF_JOB_KEYWORD }}
+          PLAYWRIGHT_PERF_CANDIDATE_NUMBER: ${{ secrets.PLAYWRIGHT_PERF_CANDIDATE_NUMBER }}
+          PLAYWRIGHT_PERF_SAVED_SEARCH_ID: ${{ secrets.PLAYWRIGHT_PERF_SAVED_SEARCH_ID }}
+        run: |
+          bash ../../.github/scripts/verify-staging-sha.sh
+          npm run perf:test:result
+          bash ../../.github/scripts/verify-staging-sha.sh
+
+      - name: Configure AWS credentials for performance history
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_OPC_STAGING }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_OPC_STAGING }}
+          aws-region: eu-west-2
+          allowed-account-ids: '164804461258'
+
+      # TODO : compare with the baseline and classify regressions
+      # before writing healthy history. For now, save only provisional samples.
+      - name: Validate and save provisional performance history
+        run: npm run perf:history:save -- test-results/performance-result.json
+
+      # Retain only the sanitized reporter output, including on rejected results
+      # or S3 upload failures. Never publish raw journey attachments or screenshots.
+      - name: Upload sanitized performance result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-performance-result
+          path: performance-tests/playwright/test-results/performance-result.json
+          retention-days: 7
+          if-no-files-found: ignore
