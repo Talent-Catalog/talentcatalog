@@ -30,7 +30,6 @@
     "vite": "8.3.5"
   },
   "dependencies": {
-    "@angular/animations": "^22.2.3",
     "@angular/common": "^22.2.3",
     "@angular/compiler": "^22.2.3",
     "@angular/core": "^22.2.3",
@@ -49,7 +48,6 @@
     "@popperjs/core": "^2.10.2",
     "@stomp/rx-stomp": "^1.1.4",
     "bootstrap": "^5.0.2",
-    "core-js": "^3.25.3",
     "libphonenumber-js": "^1.12.8",
     "ngx-quill": "^16.2.1",
     "ngx-translate-phraseapp": "^0.4.2",
@@ -72,7 +70,6 @@
     "istanbul-lib-instrument": "^6.0.3",
     "jsdom": "^31.0.0",
     "pngjs": "^7.0.0",
-    "postcss": "^8.4.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"
   }

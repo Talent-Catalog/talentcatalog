@@ -18,18 +18,14 @@
     "vite": "8.3.5"
   },
   "dependencies": {
-    "@angular/animations": "^22.2.3",
     "@angular/common": "^22.2.3",
     "@angular/compiler": "^22.2.3",
     "@angular/core": "^22.2.3",
-    "@angular/forms": "^22.2.3",
     "@angular/localize": "^22.2.3",
     "@angular/platform-browser": "^22.2.3",
     "@angular/platform-browser-dynamic": "^22.2.3",
     "@angular/router": "^22.2.3",
     "@fortawesome/fontawesome-free": "^6.2.0",
-    "@ng-bootstrap/ng-bootstrap": "^21.0.0",
-    "@popperjs/core": "^2.10.2",
     "bootstrap": "^5.0.2",
     "rxjs": "~7.8.2",
     "tslib": "^2.4.0",
