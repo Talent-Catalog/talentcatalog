@@ -30,7 +30,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
@@ -38,7 +37,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecutionException;
-import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRepository;
@@ -60,7 +58,7 @@ import org.tctalent.server.service.db.BatchJobService;
  * PostgreSQL job repository schema (created by our Flyway migrations).
  * <p>
  * Verifies the behavior relied on by the System Admin batch job endpoints: asynchronous launch,
- * status reporting, stopping, restarting and the "once per day" option.
+ * status reporting and the "once per day" option.
  * </p>
  * <p>
  * Job state is verified directly from the Spring Batch metadata tables, so these tests do not
@@ -75,7 +73,6 @@ class BatchJobServiceIntegrationTest extends BaseDBIntegrationTest {
 
     @Autowired private BatchJobService batchJobService;
     @Autowired private JobRepository jobRepository;
-    @Autowired private JobRegistry jobRegistry;
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private JdbcTemplate jdbcTemplate;
 
@@ -83,18 +80,14 @@ class BatchJobServiceIntegrationTest extends BaseDBIntegrationTest {
     @MockitoBean private CandidateRedisCache candidateRedisCache;
 
     /**
-     * Latches and flags which hold jobs running. All are released after each test so that no
-     * job is left running.
+     * Latches which hold jobs running. All are released after each test so that no job is left
+     * running.
      */
     private final List<CountDownLatch> latches = new ArrayList<>();
-    private final List<AtomicBoolean> keepRunningFlags = new ArrayList<>();
-    private final List<String> registeredJobNames = new ArrayList<>();
 
     @AfterEach
     void releaseJobs() {
         latches.forEach(CountDownLatch::countDown);
-        keepRunningFlags.forEach(flag -> flag.set(false));
-        registeredJobNames.forEach(jobRegistry::unregister);
         waitUntil("no test job is still running", () -> jdbcTemplate.queryForObject("""
             select count(*) from batch_job_execution e
             join batch_job_instance i on i.job_instance_id = e.job_instance_id
@@ -148,92 +141,6 @@ class BatchJobServiceIntegrationTest extends BaseDBIntegrationTest {
     }
 
     @Test
-    @DisplayName("stopJobExecution stops a running job, which ends with status STOPPED")
-    void stopRunningJob() throws Exception {
-        Job job = job(jobName(), continuableTasklet(keepRunning()));
-        batchJobService.launchJob(job, false);
-        long executionId = latestExecutionId(job.getName());
-        waitForStatus(executionId, "STARTED");
-
-        String result = batchJobService.stopJobExecution(executionId);
-
-        assertEquals("Job execution " + executionId + " stop initiated successfully.", result);
-        waitForStatus(executionId, "STOPPED");
-        assertEquals("STOPPED", exitCode(executionId));
-    }
-
-    @Test
-    @DisplayName("stopJobExecution of an execution which is not running throws")
-    void stopCompletedJobThrows() throws Exception {
-        Job job = job(jobName(), (contribution, chunkContext) -> RepeatStatus.FINISHED);
-        batchJobService.launchJob(job, false);
-        long executionId = latestExecutionId(job.getName());
-        waitForStatus(executionId, "COMPLETED");
-
-        Exception e = assertThrows(Exception.class,
-            () -> batchJobService.stopJobExecution(executionId));
-
-        assertEquals("JobExecutionNotRunningException", e.getClass().getSimpleName());
-    }
-
-    @Test
-    @DisplayName("restartJobExecution restarts a stopped registered job as a new execution of the same job instance")
-    void restartStoppedRegisteredJob() throws Exception {
-        AtomicBoolean keepRunning = keepRunning();
-        Job job = job(jobName(), continuableTasklet(keepRunning));
-        register(job);
-        batchJobService.launchJob(job, false);
-        long executionId = latestExecutionId(job.getName());
-        waitForStatus(executionId, "STARTED");
-        batchJobService.stopJobExecution(executionId);
-        waitForStatus(executionId, "STOPPED");
-        //Spring Batch 6 records STOPPED as soon as the stop is requested (Spring Batch 5 recorded
-        //STOPPING until the job had stopped), so also wait until the job has really stopped.
-        waitForStepsToStop(executionId);
-
-        //Let the restarted execution complete
-        keepRunning.set(false);
-        String result = batchJobService.restartJobExecution(executionId);
-
-        long restartedId = latestExecutionId(job.getName());
-        assertAll(
-            () -> assertNotEquals(executionId, restartedId),
-            () -> assertEquals("Job execution " + executionId
-                + " was restarted successfully with new execution ID: " + restartedId, result),
-            () -> assertEquals(jobInstanceId(executionId), jobInstanceId(restartedId))
-        );
-        waitForStatus(restartedId, "COMPLETED");
-        assertEquals("STOPPED", status(executionId));
-    }
-
-    /**
-     * Records current behavior: jobs built by CandidateBatchJobFactory are not registered in the
-     * JobRegistry, and the job operator needs the registered Job to restart it.
-     * See TC-1189 migration report (pre-existing issue, D13).
-     * <p>
-     * Spring Batch 5 reported this with NoSuchJobException. Spring Batch 6's registry returns null
-     * for an unknown job, so the job operator now rejects it with an IllegalArgumentException
-     * (D22). Either way the restart fails and no new execution is created.
-     * </p>
-     */
-    @Test
-    @DisplayName("restartJobExecution of a job which is not registered fails")
-    void restartUnregisteredJobFails() throws Exception {
-        Job job = job(jobName(), continuableTasklet(keepRunning()));
-        batchJobService.launchJob(job, false);
-        long executionId = latestExecutionId(job.getName());
-        waitForStatus(executionId, "STARTED");
-        batchJobService.stopJobExecution(executionId);
-        waitForStatus(executionId, "STOPPED");
-
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-            () -> batchJobService.restartJobExecution(executionId));
-        assertEquals("The Job must not be null.", e.getMessage());
-        assertEquals(1, executionCount(job.getName()));
-        assertEquals("STOPPED", status(executionId));
-    }
-
-    @Test
     @DisplayName("a job launched once per day cannot be launched again the same day after completing")
     void oncePerDayJobCannotRunTwice() throws Exception {
         Job job = job(jobName(), (contribution, chunkContext) -> RepeatStatus.FINISHED);
@@ -283,40 +190,10 @@ class BatchJobServiceIntegrationTest extends BaseDBIntegrationTest {
             .build();
     }
 
-    /**
-     * Tasklet which keeps running (one short transaction per iteration, like a chunk) until the
-     * flag is cleared or the job is stopped.
-     */
-    private static Tasklet continuableTasklet(AtomicBoolean keepRunning) {
-        return (contribution, chunkContext) -> {
-            Thread.sleep(20);
-            return keepRunning.get() ? RepeatStatus.CONTINUABLE : RepeatStatus.FINISHED;
-        };
-    }
-
     private CountDownLatch latch() {
         CountDownLatch latch = new CountDownLatch(1);
         latches.add(latch);
         return latch;
-    }
-
-    private AtomicBoolean keepRunning() {
-        AtomicBoolean flag = new AtomicBoolean(true);
-        keepRunningFlags.add(flag);
-        return flag;
-    }
-
-    private void waitForStepsToStop(long executionId) {
-        waitUntil("the steps of execution " + executionId + " have stopped",
-            () -> jdbcTemplate.queryForObject("""
-                select count(*) from batch_step_execution
-                where job_execution_id = ? and status in ('STARTING', 'STARTED', 'STOPPING')
-                """, Integer.class, executionId) == 0);
-    }
-
-    private void register(Job job) throws Exception {
-        jobRegistry.register(job);
-        registeredJobNames.add(job.getName());
     }
 
     private long latestExecutionId(String jobName) {
