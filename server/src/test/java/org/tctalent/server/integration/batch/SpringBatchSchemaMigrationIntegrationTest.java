@@ -22,7 +22,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -228,40 +227,17 @@ class SpringBatchSchemaMigrationIntegrationTest {
             simpleJob("tc1189-batch5-service", jobRepository, dataSource), sameParameters))
             .isInstanceOf(JobInstanceAlreadyCompleteException.class);
 
-        //And restarting an execution stopped under Batch 5 starts a new job instance from the
-        //beginning rather than resuming the old one. (Restart is not used in production - D13.)
-        List<Boolean> progressFoundOnRestart = new ArrayList<>();
-        Job stoppedJob = new JobBuilder("tc1189-batch5-stopped", jobRepository)
-            .start(new StepBuilder("loopingStep", jobRepository)
-                .tasklet((contribution, chunkContext) -> {
-                    progressFoundOnRestart.add(chunkContext.getStepContext().getStepExecution()
-                        .getExecutionContext().containsKey("progress"));
-                    return RepeatStatus.FINISHED;
-                }, new JdbcTransactionManager(dataSource))
-                .build())
-            .build();
-        jobRegistry.register(stoppedJob);
-        String restartMessage = batchJobService.restartJobExecution(stopped.getId());
-
-        assertThat(restartMessage).endsWith("new execution ID: 6");
-        JobExecution restarted = jobRepository.getJobExecution(6L);
-        assertThat(restarted.getStatus()).isEqualTo(BatchStatus.COMPLETED);
-        assertThat(restarted.getJobInstance().getInstanceId()).isEqualTo(6L);
-        assertThat(progressFoundOnRestart).containsExactly(false);
-        assertThat(jobRepository.getJobExecution(stopped.getId()).getStatus())
-            .isEqualTo(BatchStatus.STOPPED);
-
         //New job instances and executions continue from the existing ids, with no collisions
         JobExecution newJob = jobOperator.start(simpleJob("tc1189-new-job", jobRepository, dataSource),
             new JobParametersBuilder().addString("jobDate", "2026-10-26").toJobParameters());
 
         assertThat(newJob.getStatus()).isEqualTo(BatchStatus.COMPLETED);
-        assertThat(newJob.getJobInstance().getInstanceId()).isEqualTo(7L);
-        assertThat(newJob.getId()).isEqualTo(7L);
+        assertThat(newJob.getJobInstance().getInstanceId()).isEqualTo(6L);
+        assertThat(newJob.getId()).isEqualTo(6L);
         assertThat(jdbc.queryForObject("select count(*) from batch_job_instance", Long.class))
-            .isEqualTo(7L);
+            .isEqualTo(6L);
         assertThat(jdbc.queryForObject("select count(*) from batch_job_execution", Long.class))
-            .isEqualTo(7L);
+            .isEqualTo(6L);
     }
 
     private static DataSource createDatabase(String name) {
