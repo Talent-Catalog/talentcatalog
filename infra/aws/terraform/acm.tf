@@ -1,7 +1,8 @@
 # ACM Certificate for the application domain
 resource "aws_acm_certificate" "this" {
-  domain_name       = var.site_domain
-  validation_method = "DNS"
+  domain_name               = var.site_domain
+  subject_alternative_names = var.site_domain_sans
+  validation_method         = "DNS"
 
   lifecycle {
     create_before_destroy = true
@@ -28,6 +29,8 @@ resource "aws_route53_record" "certificate_validation" {
       record = dvo.resource_record_value
     }
   }
+
+  allow_overwrite = true
 
   zone_id = data.aws_route53_zone.this.zone_id
   name    = each.value.name
