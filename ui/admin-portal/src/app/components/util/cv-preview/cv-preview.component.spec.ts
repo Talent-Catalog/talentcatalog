@@ -28,6 +28,12 @@ describe('CvPreviewComponent', () => {
     let component: CvPreviewComponent;
     let fixture: ComponentFixture<CvPreviewComponent>;
     const mockCandidate = new MockCandidate();
+    const uploadedPdf: CandidateAttachment = {
+        ...mockCandidate.candidateAttachments[0],
+        type: AttachmentType.file,
+        fileType: 'pdf',
+        url: 'https://example.com/cv.pdf'
+    };
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             declarations: [CvPreviewComponent, SafePipe]
@@ -58,11 +64,14 @@ describe('CvPreviewComponent', () => {
         expect(component.loading).toBe(false);
     });
 
-    it('should set cvUrl and loading correctly for shareableCv', () => {
-        const candidate: Candidate = mockCandidate;
-        component.candidate = candidate;
+    it('should fall back to the shareable PDF when the list CV is an uploaded DOC', () => {
+        component.candidate = {
+            ...mockCandidate,
+            listShareableCv: {...uploadedPdf, fileType: 'doc', url: 'https://example.com/list_cv.doc'},
+            shareableCv: uploadedPdf
+        };
         component.updateCvUrlForPreview();
-        expect(component.cvUrl).toBe('https://example.com/list_cv.pdf');
+        expect(component.cvUrl).toBe(uploadedPdf.url);
         expect(component.loading).toBe(false);
     });
 
@@ -74,14 +83,16 @@ describe('CvPreviewComponent', () => {
         expect(component.loading).toBe(false);
     });
 
-    it('should return true for non-doc/docx files', () => {
-        const cv: CandidateAttachment = mockCandidate.candidateAttachments[0];
-        cv.type = AttachmentType.googlefile;
-        expect(component.canPreviewCv(cv)).toBe(true);
+    it.each(['doc', 'docx'])('should reject an uploaded %s from the preview', (fileType) => {
+        expect(component.canPreviewCv({...uploadedPdf, fileType})).toBe(false);
     });
 
-    it('should return true for non-file attachment types', () => {
-        const cv: CandidateAttachment = mockCandidate.candidateAttachments[0];
+    it('should allow an uploaded PDF in the preview', () => {
+        expect(component.canPreviewCv(uploadedPdf)).toBe(true);
+    });
+
+    it('should allow a Google-hosted Word CV in the preview', () => {
+        const cv = {...uploadedPdf, type: AttachmentType.googlefile, fileType: 'doc'};
         expect(component.canPreviewCv(cv)).toBe(true);
     });
 
