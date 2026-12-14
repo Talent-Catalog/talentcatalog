@@ -23,6 +23,12 @@ variable "site_domain" {
   description = "The domain name of the website"
 }
 
+variable "site_domain_sans" {
+  type        = list(string)
+  description = "Subject alternative names for the site certificate"
+  default     = []
+}
+
 variable "container_image" {
   type        = string
   description = "The ECR URL for the Docker image"
