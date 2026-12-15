@@ -105,7 +105,6 @@ class EntityIdGeneratorIntegrationTest extends BaseDBIntegrationTest {
         org.tctalent.server.model.db.RootRequest -> root_request_id_seq
         org.tctalent.server.model.db.SalesforceJobOpp -> salesforce_job_opp_tc_job_id_seq
         org.tctalent.server.model.db.SavedList -> saved_list_id_seq
-        org.tctalent.server.model.db.SavedListLink -> saved_list_id_seq
         org.tctalent.server.model.db.SavedSearch -> saved_search_id_seq
         org.tctalent.server.model.db.SearchJoin -> search_join_id_seq
         org.tctalent.server.model.db.SkillsEscoEn -> Assigned

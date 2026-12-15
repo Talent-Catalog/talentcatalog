@@ -3,7 +3,8 @@
 @use '../../../../scss/typography-mixins' as *;
 @use '../../../../scss/dropdown-styles' as *;
 
-.form-input {
+// Keep native checkboxes out of the shared text-input styles.
+.form-input:where(:not([type='checkbox'])) {
   @include paragraph-md;
   width: 100%;
   @include border-color-base;
@@ -41,6 +42,12 @@
 }
 
 .form-input[type='checkbox'] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+
   position: relative;
   top: 0.05rem;
   cursor: pointer;
