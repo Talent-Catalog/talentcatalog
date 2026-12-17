@@ -46,6 +46,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 import org.tctalent.server.integration.helper.BaseDBIntegrationTest;
+import org.tctalent.server.integration.helper.FreshDatabase;
 import org.tctalent.server.integration.helper.TestDataFactory;
 import org.tctalent.server.model.db.Candidate;
 import org.tctalent.server.model.db.CandidatePropertyDefinition;
@@ -74,6 +75,7 @@ import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
 
 @SpringBootTest
 @Transactional
+@FreshDatabase
 class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
 
     private static final String EXPECTED = "api/api-json-exchanges.txt";
