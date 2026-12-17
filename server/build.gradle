@@ -291,14 +291,6 @@ jacoco {
 }
 test {
     useJUnitPlatform()
-    // Keep the shared database tests sequential within each JVM. Use a fixed seed
-    // to reproduce failures found when the complete suite runs in a different order.
-    systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
-    def classOrderSeed = providers.gradleProperty('tcTestClassOrderSeed').orNull
-    if (classOrderSeed != null) {
-        systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$Random'
-        systemProperty 'junit.jupiter.execution.order.random.seed', classOrderSeed
-    }
     if (isDev){
         finalizedBy jacocoTestReport
     }
