@@ -42,3 +42,6 @@ jobs:
 
       - name: Run performance history unit tests
         run: npm run perf:history:check
+
+      - name: Run performance baseline unit tests
+        run: npm run perf:baseline:check
