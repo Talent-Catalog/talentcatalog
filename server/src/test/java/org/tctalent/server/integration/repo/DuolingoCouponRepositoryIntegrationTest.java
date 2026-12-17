@@ -62,10 +62,6 @@ public class DuolingoCouponRepositoryIntegrationTest extends BaseJpaIntegrationT
   private Candidate testCandidate;
 
 
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
   /**
    * Sets up test data by creating a user, a candidate, and two Duolingo coupons (one assigned, one unassigned).
    */

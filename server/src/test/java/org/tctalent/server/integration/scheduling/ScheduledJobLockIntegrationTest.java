@@ -53,6 +53,7 @@ import org.tctalent.server.casi.domain.model.ServiceProvider;
 import org.tctalent.server.casi.domain.persistence.ServiceResourceEntity;
 import org.tctalent.server.casi.domain.persistence.ServiceResourceRepository;
 import org.tctalent.server.integration.helper.BaseDBIntegrationTest;
+import org.tctalent.server.integration.helper.FreshDatabase;
 import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
 
 /**
@@ -62,11 +63,12 @@ import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
  * same job. See also {@code ScheduledJobLockTest}, which checks the @SchedulerLock annotations,
  * and {@code ShedLockSchedulerIntegrationTest}, which checks that a locked job does not run.
  * <p>
- * Uses the same mocks as the other integration tests, so that it shares their cached Spring
- * context instead of starting a new one.
+ * Uses a private database because the expiry scheduler can update existing fixture rows
+ * and commits outside the test transaction.
  * </p>
  */
 @SpringBootTest
+@FreshDatabase
 class ScheduledJobLockIntegrationTest extends BaseDBIntegrationTest {
 
     private static final String LOCK_NAME = "ServiceResource_Expire";

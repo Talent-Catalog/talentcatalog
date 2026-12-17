@@ -36,6 +36,7 @@ import org.tctalent.server.casi.domain.model.ServiceProvider;
 import org.tctalent.server.casi.domain.persistence.ServiceResourceEntity;
 import org.tctalent.server.casi.domain.persistence.ServiceResourceRepository;
 import org.tctalent.server.integration.helper.BaseDBIntegrationTest;
+import org.tctalent.server.integration.helper.FreshDatabase;
 import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
 
 /**
@@ -47,6 +48,7 @@ import org.tctalent.server.repository.db.read.cache.CandidateRedisCache;
  * </p>
  */
 @SpringBootTest
+@FreshDatabase
 class ShedLockSchedulerIntegrationTest extends BaseDBIntegrationTest {
 
     private static final String LOCK_NAME = "ServiceResource_Expire";

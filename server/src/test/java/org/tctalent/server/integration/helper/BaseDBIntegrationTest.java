@@ -16,49 +16,21 @@
 
 package org.tctalent.server.integration.helper;
 
-import java.io.IOException;
-import org.junit.jupiter.api.BeforeAll;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.ContextCustomizerFactories;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Abstract base class for integration tests that interact with the `tctalent` database.
- * It initializes a shared PostgreSQL container to be reused across all test classes,
- * ensuring consistent database state and improved performance.
- * To use, simply extend this class—no additional setup is required in your test classes.
+ * Base for PostgreSQL integration tests. The Spring context receives its datasource
+ * before refresh. Tests share the database unless explicitly annotated with
+ * {@link FreshDatabase}; rollback or explicit cleanup is required for shared tests.
  */
 @Testcontainers
 @ActiveProfiles("test")
+@ContextCustomizerFactories(DatabaseContextCustomizerFactory.class)
 public abstract class BaseDBIntegrationTest {
 
-
-  /**
-   * Initializes the PostgreSQL container before executing any test cases.
-   */
-  @BeforeAll
-  public static void startDBContainer() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
-
-  /**
-   * Supplies dynamic configuration properties from the container to the Spring context.
-   *
-   * @param registry The property registry used to inject container-specific database properties.
-   */
-  @DynamicPropertySource
-  public static void registerDBContainer(DynamicPropertyRegistry registry) {
-    PostgresTestContainer.injectContainerProperties(registry);
-  }
-
-  /**
-   * Verifies whether the database container has been successfully started.
-   * Typically useful to assert the container state prior to running test logic.
-   *
-   * @return true if the container is active; false otherwise.
-   */
   public boolean isContainerInitialised() {
-    return PostgresTestContainer.container.isRunning();
+    return PostgresTestContainer.isRunning();
   }
 }
