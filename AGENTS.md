@@ -79,6 +79,23 @@ When modifying code:
 
 If uncertain about design decisions, propose changes but do not implement them automatically.
 
+## Documentation
+
+Standalone documentation lives under `/docs` (see [ADR 008](docs/decisions/008-documentation-structure.md)).
+Only `docs/release-notes/` is published to GitHub Pages; `developer/`, `decisions/`, `ops/` and
+`reports/` are GitHub-only. When adding new documentation:
+
+- Release-facing content for users goes in `docs/release-notes/<version>/`.
+- A decision that changes how we build or run Talent Catalog is an ADR in `docs/decisions/`,
+  using `docs/decisions/000-template.md`.
+- A step-by-step operational procedure goes in `docs/ops/`.
+- A guide for contributors goes in `docs/developer/`.
+- A one-off report, migration write-up or analysis goes in `docs/reports/`, named with its
+  Linear issue key where there is one.
+- Documentation about one specific package, module or script is a README beside it, not under
+  `/docs`.
+- New files use lowercase kebab-case names.
+
 ## Pull Requests
 
 Changes should be small and easy to review.
