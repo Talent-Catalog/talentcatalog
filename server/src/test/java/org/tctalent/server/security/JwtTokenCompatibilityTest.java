@@ -29,6 +29,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
@@ -278,7 +279,7 @@ class JwtTokenCompatibilityTest {
     @Test
     void tokenSignedWithAnotherKey_isRejected() throws Exception {
         byte[] otherKey = new byte[64];
-        java.util.Arrays.fill(otherKey, (byte) 7);
+        Arrays.fill(otherKey, (byte) 7);
         String payload = "{\"sub\":\"admin-user\",\"exp\":4102444800}";
 
         String login = sign("{\"alg\":\"HS512\"}", payload, "HmacSHA512", otherKey);
