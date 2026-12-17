@@ -10,7 +10,7 @@
 
 The three Angular portals previously used Karma as the test runner and Jasmine as the testing and mocking framework. Karma is deprecated, and maintaining its browser-launcher and reporter dependencies adds maintenance overhead.
 
-The Angular upgrade in [TC-1579](https://linear.app/open-pathway-collective/issue/TC-1579/upgrade-the-angular-front-ends-from-17-to-a-supported-version) deliberately retained Karma/Jasmine to reduce the risk of the Angular upgrade. Its [final upgrade report](../../ui/docs/TC-1579-final-angular-upgrade-report.md) identified a high-severity scanner finding in the Karma/Chokidar/Braces dependency chain. The finding related to development tooling rather than the deployed application. The assessed severity should follow [ADR 007](../decisions/007-security-issue-tracking.md) and the Operations Security Policy, with the rationale recorded on the corresponding Dependabot alert and security issue (see [TC-1248](https://linear.app/open-pathway-collective/issue/TC-1248/resolve-critical-and-high-dependabot-vulnerabilities-in-talentcatalog)).
+The Angular upgrade in [TC-1579](https://linear.app/open-pathway-collective/issue/TC-1579/upgrade-the-angular-front-ends-from-17-to-a-supported-version) deliberately retained Karma/Jasmine to reduce the risk of the Angular upgrade. Its [final upgrade report](../../reports/TC-1579-final-angular-upgrade-report.md) identified a high-severity scanner finding in the Karma/Chokidar/Braces dependency chain. The finding related to development tooling rather than the deployed application. The assessed severity should follow [ADR 007](../../decisions/007-security-issue-tracking.md) and the Operations Security Policy, with the rationale recorded on the corresponding Dependabot alert and security issue (see [TC-1248](https://linear.app/open-pathway-collective/issue/TC-1248/resolve-critical-and-high-dependabot-vulnerabilities-in-talentcatalog)).
 
 TC-1610 replaces the legacy runner with Angular's supported Vitest integration, with the following objectives:
 
@@ -73,13 +73,13 @@ All three testing build configurations load `zone.js/testing` and `zone.js/plugi
 
 ### Admin Portal
 
-- [`src/test-setup.ts`](../../ui/admin-portal/src/test-setup.ts) imports the shared custom-element stubs, restores spied methods after tests and provides test-compatible storage, `document.execCommand` and object URL behaviour.
-- [`src/test-global-custom-elements.ts`](../../ui/admin-portal/src/test-global-custom-elements.ts) centralizes shared `tc-*` component stubs, preserves Zone-based change detection and prevents duplicate stub module registration within one TestBed lifecycle. Tests exercising real components must not accidentally match both the real and stub selectors.
-- [`router-link-stub.directive.ts`](../../ui/admin-portal/src/test-helpers/router-link-stub.directive.ts) provides a reusable router-link stub.
+- [`src/test-setup.ts`](../../../ui/admin-portal/src/test-setup.ts) imports the shared custom-element stubs, restores spied methods after tests and provides test-compatible storage, `document.execCommand` and object URL behaviour.
+- [`src/test-global-custom-elements.ts`](../../../ui/admin-portal/src/test-global-custom-elements.ts) centralizes shared `tc-*` component stubs, preserves Zone-based change detection and prevents duplicate stub module registration within one TestBed lifecycle. Tests exercising real components must not accidentally match both the real and stub selectors.
+- [`router-link-stub.directive.ts`](../../../ui/admin-portal/src/test-helpers/router-link-stub.directive.ts) provides a reusable router-link stub.
 
 ### Candidate Portal
 
-- [`src/test-setup.ts`](../../ui/candidate-portal/src/test-setup.ts) provides shared Angular TestBed setup for routing, translation and HTTP testing, restores spies and installs test-only compatibility support for `localStorage`, `matchMedia`, `scrollIntoView` and `ImageData`.
+- [`src/test-setup.ts`](../../../ui/candidate-portal/src/test-setup.ts) provides shared Angular TestBed setup for routing, translation and HTTP testing, restores spies and installs test-only compatibility support for `localStorage`, `matchMedia`, `scrollIntoView` and `ImageData`.
 - The `ImageData` fallback supports pixel data but is not a canvas renderer or image decoder. Tests requiring real media playback, image decoding or browser rendering need appropriate scoped mocks or real-browser tests.
 - The existing Candidate Portal Playwright scripts, configuration and tests remain separate from Vitest.
 
@@ -109,7 +109,7 @@ Most test structure and Angular testing APIs remain unchanged: `describe`, `it`,
 | `jasmine.objectContaining(value)` | `expect.objectContaining(value)` |
 | `jasmine.arrayContaining(value)` | `expect.arrayContaining(value)` |
 
-A simple example based on the migrated [ChangePasswordComponent spec](../../ui/admin-portal/src/app/components/account/change-password/change-password.component.spec.ts):
+A simple example based on the migrated [ChangePasswordComponent spec](../../../ui/admin-portal/src/app/components/account/change-password/change-password.component.spec.ts):
 
 Before:
 
@@ -144,13 +144,13 @@ When using `TestBed.inject`, the existing tests use the `MockedObject<T>` type w
 
 The three portal workflows are:
 
-- [Admin Portal Tests](../../.github/workflows/tc-admin-portal-test.yml)
-- [Candidate Portal Tests](../../.github/workflows/tc-candidate-portal-test.yml)
-- [Public Portal Tests](../../.github/workflows/tc-public-portal-test.yml)
+- [Admin Portal Tests](../../../.github/workflows/tc-admin-portal-test.yml)
+- [Candidate Portal Tests](../../../.github/workflows/tc-candidate-portal-test.yml)
+- [Public Portal Tests](../../../.github/workflows/tc-public-portal-test.yml)
 
 They run on `ubuntu-latest` for relevant pull requests targeting `staging` or `master` and pushes to `staging`. Each workflow checks out the repository, sets up Node from `.nvmrc`, caches npm downloads using the portal lockfile, runs `npm ci`, executes `npm run test:coverage` with `CI=true`, and uploads its LCOV report to Codecov. Coverage and test-result directories are collected on failure when present.
 
-The workflow scripts point to `coverage/<portal>/lcov.info` relative to the portal workspace. All three use Istanbul coverage with a terminal statement summary, HTML and LCOV output. The existing [`codecov.yml`](../../codecov.yml) remains the central configuration and retains the `admin-portal`, `candidate-portal`, `public-portal` and `server` flags. Project and patch statuses are informational; this is not a new hard coverage threshold. Codecov upload failures are configured to fail the portal workflow.
+The workflow scripts point to `coverage/<portal>/lcov.info` relative to the portal workspace. All three use Istanbul coverage with a terminal statement summary, HTML and LCOV output. The existing [`codecov.yml`](../../../codecov.yml) remains the central configuration and retains the `admin-portal`, `candidate-portal`, `public-portal` and `server` flags. Project and patch statuses are informational; this is not a new hard coverage threshold. Codecov upload failures are configured to fail the portal workflow.
 
 Daily testing commands and troubleshooting are maintained in the [Testing wiki](https://github.com/Talent-Catalog/talentcatalog/wiki/Testing).
 
