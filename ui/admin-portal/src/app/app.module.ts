@@ -33,7 +33,6 @@ import {
 import {
   DeleteCandidateComponent
 } from './components/candidates/view/delete/delete-candidate.component';
-import {InfiniteScrollModule} from 'ngx-infinite-scroll';
 import {JwtInterceptor} from './services/jwt.interceptor';
 import {ErrorInterceptor} from './services/error.interceptor';
 import {AuthorizationService} from './services/authorization.service';
@@ -1219,7 +1218,6 @@ import {
     ReactiveFormsModule,
     NgbModule,
     FormsModule,
-    InfiniteScrollModule,
     NgChartsModule,
     NgxWigModule,
     NgSelectModule,
