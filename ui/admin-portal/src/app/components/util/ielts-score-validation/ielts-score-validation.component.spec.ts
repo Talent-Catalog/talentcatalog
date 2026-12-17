@@ -16,8 +16,9 @@
 
 import {IeltsScoreValidationComponent} from "./ielts-score-validation.component";
 import {ComponentFixture, fakeAsync, TestBed, tick} from "@angular/core/testing";
-import {FormsModule, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
-import {SimpleChanges} from "@angular/core";
+import {FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup} from "@angular/forms";
+import {ChangeDetectionStrategy, Component, SimpleChanges} from "@angular/core";
+import {By} from "@angular/platform-browser";
 import {expect} from 'vitest';
 
 describe('IeltsScoreValidationComponent', () => {
@@ -86,5 +87,49 @@ describe('IeltsScoreValidationComponent', () => {
         };
         component.ngOnChanges(changes);
         expect(component.error).toBe('The IELTS score must be between 0-9 and with decimal increments of .5 only.'); // Assuming IELTSAca is valid for this test
+    });
+});
+
+@Component({
+    template: `
+      <form [formGroup]="form">
+        <app-ielts-score-validation [control]="form.controls.score" examType="IELTSGen"></app-ielts-score-validation>
+      </form>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
+})
+class IeltsScoreValidationComponentHost {
+    form = new UntypedFormGroup({score: new UntypedFormControl('6.5')});
+}
+
+describe('IeltsScoreValidationComponent in a parent reactive form', () => {
+    let fixture: ComponentFixture<IeltsScoreValidationComponentHost>;
+    let host: IeltsScoreValidationComponentHost;
+    let input: HTMLInputElement;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            declarations: [IeltsScoreValidationComponentHost, IeltsScoreValidationComponent],
+            imports: [FormsModule, ReactiveFormsModule]
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(IeltsScoreValidationComponentHost);
+        host = fixture.componentInstance;
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        input = fixture.debugElement.query(By.css('tc-input input')).nativeElement;
+    });
+
+    it('should show the parent control value in the input', () => {
+        expect(input.value).toBe('6.5');
+    });
+
+    it('should pass a typed valid score to the parent form without marking it dirty', () => {
+        input.value = '7.5';
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        expect(host.form.value).toEqual({score: '7.5'});
+        expect(host.form.pristine).toBe(true);
     });
 });

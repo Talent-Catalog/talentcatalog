@@ -62,3 +62,10 @@ output "candidate_files_bucket_name" {
   description = "Candidate files S3 bucket name"
   value       = var.cloudfront_enable ? aws_s3_bucket.candidate_files[0].bucket : ""
 }
+
+output "performance_history" {
+  description = "Staging performance storage configuration for CI"
+  value = var.performance_history_enabled ? {
+    bucket = aws_s3_bucket.performance_history[0].bucket
+  } : null
+}
