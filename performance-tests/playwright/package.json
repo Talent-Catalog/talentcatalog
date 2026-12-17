@@ -12,6 +12,8 @@
     "perf:test": "playwright test tests/journeys --project=chromium",
     "perf:test:result": "tsx support/prepare-result.ts && playwright test tests/journeys --project=chromium --config=playwright.results.config.ts",
     "perf:result:check": "npm run perf:result:typecheck && playwright test tests/infrastructure/performance-result.spec.ts tests/infrastructure/performance-result-reporter.spec.ts --project=chromium --no-deps",
+    "perf:history:check": "tsx --test support/performance-history.test.ts",
+    "perf:history:save": "tsx support/performance-history.ts",
     "perf:list": "playwright test tests/journeys --project=chromium --list",
     "perf:install": "playwright install chromium",
     "perf:result:typecheck": "tsc --project tsconfig.performance-results.json"

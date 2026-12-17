@@ -92,7 +92,7 @@ class EntityIdGeneratorIntegrationTest extends BaseDBIntegrationTest {
         org.tctalent.server.model.db.JobChatUser -> CompositeNestedGeneratedValueGenerator
         org.tctalent.server.model.db.JobOppIntake -> job_opp_intake_id_seq
         org.tctalent.server.model.db.Language -> language_id_seq
-        org.tctalent.server.model.db.LanguageLevel -> language_id_seq
+        org.tctalent.server.model.db.LanguageLevel -> language_level_id_seq
         org.tctalent.server.model.db.LinkPreview -> link_preview_id_seq
         org.tctalent.server.model.db.Matching -> matching_id_seq
         org.tctalent.server.model.db.Occupation -> occupation_id_seq

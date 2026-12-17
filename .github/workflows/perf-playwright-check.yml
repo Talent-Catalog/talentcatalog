@@ -1,0 +1,44 @@
+name: Playwright Performance Infrastructure Checks
+
+on:
+  pull_request:
+    paths:
+      - 'performance-tests/playwright/**'
+      - '.github/workflows/perf-playwright-check.yml'
+      - '.github/workflows/tc-staging-validation.yml'
+      - '.github/workflows/tc-test-build-deploy.yml'
+      - '.github/scripts/verify-staging-sha.sh'
+      - '.nvmrc'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Performance infrastructure unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: performance-tests/playwright
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      # These checks do not access staging or require a browser or AWS credentials.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check performance result infrastructure
+        run: npm run perf:result:typecheck
+
+      - name: Run performance history unit tests
+        run: npm run perf:history:check
