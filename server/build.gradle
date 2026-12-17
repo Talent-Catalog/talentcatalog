@@ -49,9 +49,8 @@ ext {
     mapstructVersion = "1.6.3"
     lombokMapstructBindingVersion = "0.2.0"
     awsSdkVersion = "2.42.15"
-    //Note that there are breaking changes in jjwt 0.12 and 0.13. Fairly minor though.
-    //If you upgrade you will get some compile errors which should be easy to fix. JC
-    jjwtVersion = "0.11.2"
+    //Tokens must stay compatible across jjwt upgrades. See JwtTokenCompatibilityTest.
+    jjwtVersion = "0.13.0"
 }
 
 java {
@@ -204,6 +203,7 @@ dependencies {
     // Public API used by application code.
     implementation("io.jsonwebtoken:jjwt-api:$jjwtVersion")
     // Runtime implementation and Jackson JSON support.
+    // jjwt-jackson uses Jackson 2. jjwt has no Jackson 3 module yet.
     runtimeOnly("io.jsonwebtoken:jjwt-impl:$jjwtVersion")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:$jjwtVersion")
 

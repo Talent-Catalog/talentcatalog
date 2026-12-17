@@ -100,7 +100,6 @@
               "aot": false,
               "polyfills": [
                 "@angular/localize/init",
-                "core-js/es/array/includes",
                 "zone.js",
                 "zone.js/testing",
                 "zone.js/plugins/vitest-patch"

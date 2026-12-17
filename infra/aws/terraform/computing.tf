@@ -253,14 +253,88 @@ resource "aws_cloudwatch_log_group" "logs" {
 }
 
 # ECS
-data "aws_ssm_parameters_by_path" "secrets" {
-  path = "/${var.app}/${var.env}/"
-}
-
+# The container's configuration is injected from SSM Parameter Store by reference:
+# each entry's valueFrom ARN is resolved by the ECS agent when the task starts, not at
+# plan time. A newly added parameter therefore reaches the task definition in the same
+# plan/apply that creates it, and SecureString values are never written into the task
+# definition in plain text.
+#
+# To add a parameter, add one reference to local.ssm_parameters below. The env var name
+# is derived from the parameter resource's own name attribute (the last segment of
+# /${var.app}/${var.env}/NAME) so it can never drift from the SSM name.
 locals {
-  env_secrets = [for name in data.aws_ssm_parameters_by_path.secrets.names : {
-    "name" : split("/", name)[3],
-    "value" : trimspace(data.aws_ssm_parameters_by_path.secrets.values[index(data.aws_ssm_parameters_by_path.secrets.names, name)])
+  ssm_parameters = concat(
+    [
+      aws_ssm_parameter.s3_bucket,
+      aws_ssm_parameter.translations_bucket,
+      aws_ssm_parameter.translations_folder,
+      aws_ssm_parameter.s3_region,
+      aws_ssm_parameter.duolingo_api_secret,
+      aws_ssm_parameter.email_default,
+      aws_ssm_parameter.email_password,
+      aws_ssm_parameter.email_test_override,
+      aws_ssm_parameter.email_user,
+      aws_ssm_parameter.email_type,
+      aws_ssm_parameter.environment,
+      aws_ssm_parameter.drive_id,
+      aws_ssm_parameter.drive_rootfolder,
+      aws_ssm_parameter.drive_list_folders_id,
+      aws_ssm_parameter.drive_list_folders_root_id,
+      aws_ssm_parameter.drive_private_key,
+      aws_ssm_parameter.drive_private_key_id,
+      aws_ssm_parameter.gradle_home,
+      aws_ssm_parameter.java_home,
+      aws_ssm_parameter.jwt_secret,
+      aws_ssm_parameter.logbuilder_include_cpu_utilization,
+      aws_ssm_parameter.logbuilder_include_memory_utilization,
+      aws_ssm_parameter.m2,
+      aws_ssm_parameter.m2_home,
+      aws_ssm_parameter.preset_api_token,
+      aws_ssm_parameter.preset_secret,
+      aws_ssm_parameter.preset_workspace_id,
+      aws_ssm_parameter.redis_host,
+      aws_ssm_parameter.redis_port,
+      aws_ssm_parameter.server_port,
+      aws_ssm_parameter.server_url,
+      aws_ssm_parameter.sf_base_classic_url,
+      aws_ssm_parameter.sf_base_lightning_url,
+      aws_ssm_parameter.sf_base_login_url,
+      aws_ssm_parameter.sf_consumer_key,
+      aws_ssm_parameter.sf_private_key,
+      aws_ssm_parameter.sf_user,
+      aws_ssm_parameter.slack_channel_id,
+      aws_ssm_parameter.slack_token,
+      aws_ssm_parameter.spring_client_url,
+      aws_ssm_parameter.spring_datasource_password,
+      aws_ssm_parameter.spring_datasource_url,
+      aws_ssm_parameter.spring_datasource_username,
+      aws_ssm_parameter.spring_db_pool_max,
+      aws_ssm_parameter.spring_db_pool_min,
+      aws_ssm_parameter.spring_servlet_max_file_size,
+      aws_ssm_parameter.spring_servlet_max_request_size,
+      aws_ssm_parameter.tc_boot_admin_password,
+      aws_ssm_parameter.tc_api_key,
+      aws_ssm_parameter.tc_api_url,
+      aws_ssm_parameter.tc_cors_urls,
+      aws_ssm_parameter.tc_db_copy_config,
+      aws_ssm_parameter.tc_destinations,
+      aws_ssm_parameter.tc_skills_extraction_api_url,
+      aws_ssm_parameter.tc_vector_embedding_api_url,
+      aws_ssm_parameter.translation_password,
+      aws_ssm_parameter.web_admin,
+      aws_ssm_parameter.web_portal,
+      aws_ssm_parameter.tc_instance_type,
+    ],
+    # Conditionally created parameters. The splat yields an empty list when count = 0,
+    # so these are only included in the environments that create them.
+    aws_ssm_parameter.aws_access_key[*],
+    aws_ssm_parameter.aws_secret_key[*],
+    aws_ssm_parameter.candidate_files_bucket[*],
+  )
+
+  container_secrets = [for p in local.ssm_parameters : {
+    name      = reverse(split("/", p.name))[0]
+    valueFrom = p.arn
   }]
 }
 
@@ -345,7 +419,7 @@ resource "aws_ecs_task_definition" "web-app" {
       image                  = var.container_image
       essential              = true
       readonlyRootFilesystem = false
-      environment            = local.env_secrets
+      secrets                = local.container_secrets
       logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -362,6 +436,4 @@ resource "aws_ecs_task_definition" "web-app" {
       ]
     }
   ])
-
-  depends_on = [aws_ssm_parameter.spring_datasource_url]
 }
