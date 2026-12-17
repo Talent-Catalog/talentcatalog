@@ -28,8 +28,6 @@ const COLLECTING = 'COLLECTING BASELINE';
 type ReadyStatus = 'READY' | 'PROVISIONAL';
 type Aws = (args: string[]) => string;
 
-// TC-1632 uses immutable timestamp/SHA keys. Sorting these keys selects the
-// newest runs without downloading the entire history. Ignore other namespaces.
 const SAMPLE_NAME = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z_[0-9a-f]{40}\.json$/;
 
 function sampleKeys(keys: string[], prefix: string): string[] {
