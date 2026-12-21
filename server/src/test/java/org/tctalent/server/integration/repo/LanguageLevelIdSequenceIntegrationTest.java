@@ -52,11 +52,6 @@ class LanguageLevelIdSequenceIntegrationTest extends BaseJpaIntegrationTest {
   @Autowired private SavedListRepository savedListRepository;
   @Autowired private UserRepository userRepository;
 
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
-
   @Test
   @DisplayName("a new language level gets an id from language_level_id_seq, above the existing ids")
   void languageLevelUsesItsOwnSequence() {
