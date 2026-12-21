@@ -5,6 +5,7 @@ import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.containers.Container.ExecResult;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 import org.testcontainers.utility.TestcontainersConfiguration;
@@ -13,6 +14,11 @@ import org.testcontainers.utility.TestcontainersConfiguration;
  * Provides a reusable PostgreSQL Testcontainer instance preloaded with a SQL dump.
  * This setup ensures the database is ready with expected schema and data before
  * Spring Boot initializes.
+ *
+ * The dump is restored once per test JVM, into a newly created database. Test classes share
+ * that database afterwards, so tests which commit data must clean it up, and tests must not
+ * depend on sequence values. A test class which needs a pristine database can be annotated
+ * with {@link FreshDatabase}.
  *
  * Configuration Notes:
  * - Requires `testcontainers.properties` to be on the classpath.
@@ -44,34 +50,71 @@ public class PostgresTestContainer {
   }
 
   /**
-   * Starts the PostgreSQL container and prepares the schema and users.
+   * Whether dump.sql has been restored in this JVM. The dump is restored at most once per test
+   * run, unless a test class asks for a fresh database - see {@link FreshDatabase}.
    */
-  public static void startContainer() throws IOException, InterruptedException {
-    long start = System.currentTimeMillis();
-    log.info("🟡 Starting PostgreSQL container...");
-    container.start();
-    log.info("🟢 Container started in {} ms", System.currentTimeMillis() - start);
-
-    createSchema();
-    copyDumpFile();
-    importDump();
-  }
-
+  private static boolean dumpRestored;
 
   /**
-   * Executes SQL commands to create the target database and users.
+   * Starts the PostgreSQL container, if needed, and restores dump.sql into a new database the
+   * first time it is called in this JVM. Later calls do nothing.
    */
-  private static void createSchema() throws IOException, InterruptedException {
-    log.info("Creating schema and roles...");
-    try {
-      container.execInContainer(createDatabaseCommand());
-      container.execInContainer(createUserCommand());
-      container.execInContainer(grantSuperuserCommand());
-    } catch (IOException | InterruptedException e) {
-      log.error("Schema initialization failed.", e);
-      if (e instanceof InterruptedException) throw e;
+  public static void startContainer() throws IOException, InterruptedException {
+    startContainer(false);
+  }
+
+  /**
+   * Starts the PostgreSQL container, if needed, and restores dump.sql into a new database if it
+   * has not been restored yet in this JVM, or if a fresh database is asked for.
+   */
+  public static synchronized void startContainer(boolean freshDatabase)
+      throws IOException, InterruptedException {
+    if (!container.isRunning()) {
+      long start = System.currentTimeMillis();
+      log.info("🟡 Starting PostgreSQL container...");
+      container.start();
+      log.info("🟢 Container started in {} ms", System.currentTimeMillis() - start);
     }
-    log.info("Schema and roles initialized.");
+    if (!dumpRestored || freshDatabase) {
+      restoreDump();
+    }
+  }
+
+  /**
+   * Drops the database and restores it from dump.sql, so that it is in its pristine, pre-Flyway
+   * state. A reused container may still hold the data of an earlier run, so the database is
+   * always recreated rather than imported over.
+   */
+  private static void restoreDump() throws IOException, InterruptedException {
+    long start = System.currentTimeMillis();
+    recreateDatabase();
+    copyDumpFile();
+    importDump();
+    dumpRestored = true;
+    log.info("🟢 Database restored from dump in {} ms", System.currentTimeMillis() - start);
+  }
+
+  /**
+   * Drops the database, ending any connections to it, and creates it again, empty.
+   */
+  private static void recreateDatabase() throws IOException, InterruptedException {
+    log.info("Recreating database {}...", DB_NAME);
+    execAsAdmin("DROP DATABASE IF EXISTS " + DB_NAME + " WITH (FORCE);");
+    execAsAdmin("CREATE DATABASE " + DB_NAME + " OWNER " + DB_USER + ";");
+    log.info("Database {} recreated.", DB_NAME);
+  }
+
+  /**
+   * Runs a statement from the maintenance database "postgres". The container's user is its
+   * superuser.
+   */
+  private static void execAsAdmin(String sql) throws IOException, InterruptedException {
+    ExecResult result = container.execInContainer(
+        "psql", "-U", DB_USER, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sql);
+    if (result.getExitCode() != 0) {
+      throw new IllegalStateException(
+          "Failed to run '" + sql + "' in the test database: " + result.getStderr());
+    }
   }
 
   /**
@@ -146,20 +189,6 @@ public class PostgresTestContainer {
 
   private static String getImage() {
     return "pgvector/pgvector:0.8.0-pg17";
-  }
-
-  private static String[] createDatabaseCommand() {
-    return new String[]{"psql", "-U", "postgres", "-c", "CREATE DATABASE " + DB_NAME + ";"};
-  }
-
-  private static String[] createUserCommand() {
-    return new String[]{"psql", "-U", "postgres", "-c",
-        "CREATE USER " + DB_USER + " WITH PASSWORD '" + DB_PASSWORD + "';"};
-  }
-
-  private static String[] grantSuperuserCommand() {
-    return new String[]{"psql", "-U", "postgres", "-c",
-        "ALTER USER " + DB_USER + " WITH SUPERUSER;"};
   }
 
   private static String getDumpPath() {
