@@ -90,6 +90,7 @@ public class PostgresTestContainer {
     recreateDatabase();
     copyDumpFile();
     importDump();
+    analyzeDatabase();
     dumpRestored = true;
     log.info("🟢 Database restored from dump in {} ms", System.currentTimeMillis() - start);
   }
@@ -102,6 +103,18 @@ public class PostgresTestContainer {
     execAsAdmin("DROP DATABASE IF EXISTS " + DB_NAME + " WITH (FORCE);");
     execAsAdmin("CREATE DATABASE " + DB_NAME + " OWNER " + DB_USER + ";");
     log.info("Database {} recreated.", DB_NAME);
+  }
+
+  /**
+   * Collects planner statistics for the restored database. A restored database has none until
+   * autovacuum gets to it, and without them the planner can choose very slow plans.
+   */
+  private static void analyzeDatabase() throws IOException, InterruptedException {
+    ExecResult result = container.execInContainer(
+        "psql", "-U", DB_USER, "-d", DB_NAME, "-v", "ON_ERROR_STOP=1", "-c", "ANALYZE;");
+    if (result.getExitCode() != 0) {
+      throw new IllegalStateException("Failed to analyze the test database: " + result.getStderr());
+    }
   }
 
   /**
