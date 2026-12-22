@@ -47,6 +47,7 @@ jobs:
         run: |
           npm ci
           npm run perf:history:check
+          npm run perf:baseline:check
           npx playwright install --with-deps chromium
 
       - name: Measure verified staging performance
@@ -77,6 +78,9 @@ jobs:
       # before writing healthy history. For now, save only provisional samples.
       - name: Validate and save provisional performance history
         run: npm run perf:history:save -- test-results/performance-result.json
+
+      - name: Calculate staging performance baseline
+        run: npm run perf:baseline:calculate
 
       # Retain only the sanitized reporter output, including on rejected results
       # or S3 upload failures. Never publish raw journey attachments or screenshots.
