@@ -22,8 +22,8 @@ import {BUCKET, HISTORY_PREFIX, JOURNEYS, PROVISIONAL_PREFIX, REGION,
   validateHistoryCandidate} from './performance-history';
 import type {PerformanceResult} from './performance-result';
 
-const SAMPLE_COUNT = 5;
-const BASELINE_KEY = 'staging/tbb/baseline.json';
+export const SAMPLE_COUNT = 5;
+export const BASELINE_KEY = 'staging/tbb/baseline.json';
 const COLLECTING = 'COLLECTING BASELINE';
 type ReadyStatus = 'READY' | 'PROVISIONAL';
 type Aws = (args: string[]) => string;
