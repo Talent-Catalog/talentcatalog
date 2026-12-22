@@ -12,13 +12,13 @@ IAM role (`vanta-auditor`) that Vanta's scanner can assume.
 Our AWS estate at the time of integration consists of three accounts:
 
 - **OPC prod account** (`289896345557`) — managed by Terraform in
-  [`infra/aws/terraform/opc-prod/`](infra/aws/terraform/opc-prod/). Also used by
+  [`infra/aws/terraform/opc-prod/`](../../infra/aws/terraform/opc-prod/). Also used by
   `grn-prod`, which shares the same account with separate Terraform state.
 - **OPC staging account** (`164804461258`) — managed by Terraform in
-  [`infra/aws/terraform/opc-staging/`](infra/aws/terraform/opc-staging/). Also used
+  [`infra/aws/terraform/opc-staging/`](../../infra/aws/terraform/opc-staging/). Also used
   by `grn-staging`.
 - **TBB prod account** — a legacy standalone account. A
-  [`infra/aws/terraform/prod/`](infra/aws/terraform/prod/) directory exists but TBB
+  [`infra/aws/terraform/prod/`](../../infra/aws/terraform/prod/) directory exists but TBB
   prod infrastructure has **not** been placed under Terraform management. The
   intention is for TBB to eventually migrate into the OPC prod account.
 
