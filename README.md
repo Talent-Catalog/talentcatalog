@@ -658,6 +658,14 @@ rather having changes just saved on your computer.
 See the Deployment and Monitoring pages on the
 [GitHub wiki](https://github.com/Talent-Catalog/talentcatalog/wiki).
 
+## Documentation
+
+- [Developer documentation](docs/developer/README.md) — testing guides and an index of module
+  and in-source READMEs.
+- [Architecture Decision Records](docs/decisions/README.md)
+- [Release notes](https://talent-catalog.github.io/talentcatalog/release_notes.html) — published
+  on GitHub Pages.
+
 ## License
 
 [GNU GPLv3 or later](https://www.gnu.org/licenses/gpl-3.0.txt)
