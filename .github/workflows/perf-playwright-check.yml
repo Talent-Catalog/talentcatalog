@@ -45,3 +45,6 @@ jobs:
 
       - name: Run performance baseline unit tests
         run: npm run perf:baseline:check
+
+      - name: Run performance comparison unit tests
+        run: npm run perf:comparison:check

@@ -16,6 +16,8 @@
     "perf:history:save": "tsx support/performance-history.ts",
     "perf:baseline:check": "tsx --test support/performance-baseline.test.ts",
     "perf:baseline:calculate": "tsx support/performance-baseline.ts",
+    "perf:comparison:check": "tsx --test support/performance-comparison.test.ts",
+    "perf:comparison:compare": "tsx support/performance-comparison.ts",
     "perf:list": "playwright test tests/journeys --project=chromium --list",
     "perf:install": "playwright install chromium",
     "perf:result:typecheck": "tsc --project tsconfig.performance-results.json"

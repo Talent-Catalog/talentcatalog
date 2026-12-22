@@ -48,6 +48,7 @@ jobs:
           npm ci
           npm run perf:history:check
           npm run perf:baseline:check
+          npm run perf:comparison:check
           npx playwright install --with-deps chromium
 
       - name: Measure verified staging performance
@@ -74,8 +75,10 @@ jobs:
           aws-region: eu-west-2
           allowed-account-ids: '164804461258'
 
-      # TODO : compare with the baseline and classify regressions
-      # before writing healthy history. For now, save only provisional samples.
+      - name: Compare staging performance against the current healthy baseline
+        run: npm run perf:comparison:compare -- test-results/performance-result.json test-results/performance-comparison.json
+
+      # For now, save only provisional samples.
       - name: Validate and save provisional performance history
         run: npm run perf:history:save -- test-results/performance-result.json
 
@@ -90,5 +93,14 @@ jobs:
         with:
           name: staging-performance-result
           path: performance-tests/playwright/test-results/performance-result.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload sanitized performance comparison
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: staging-performance-comparison
+          path: performance-tests/playwright/test-results/performance-comparison.json
           retention-days: 7
           if-no-files-found: ignore
