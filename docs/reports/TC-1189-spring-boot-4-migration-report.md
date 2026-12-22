@@ -434,7 +434,7 @@ It contains:
 
 **Test-infrastructure findings.** These were found while running the new tests; none are production changes:
 - **The shared test database is re-imported from `dump.sql` before every test class.** The import resets all sequences (`setval(…, 1, false)`), including `batch_job_execution_seq`. So tests that commit Batch metadata must remove it, or later classes collide. A new `integration/helper/BatchMetadataCleaner` is used by `CandidateTextJobIntegrationTest` and `BatchJobServiceIntegrationTest`. The other new tests that commit data clean it up.
-  - *Update (TC-1599):* the dump is now restored once per test run, so sequences are no longer reset between classes. `BatchMetadataCleaner` stays as the cleanup for tests that commit Batch metadata. See [Server integration test database](../../docs/testing/server-integration-test-database.md).
+  - *Update (TC-1599):* the dump is now restored once per test run, so sequences are no longer reset between classes. `BatchMetadataCleaner` stays as the cleanup for tests that commit Batch metadata. See [Server integration test database](../developer/testing/server-integration-test-database.md).
 - **`CpuUsageTest`** (existing) failed twice in about ten runs: the Micrometer CPU gauge was `NaN` because the JVM had no CPU-load sample at that moment. It now waits up to 5 seconds for a sample, then applies the same 0–1 assertion.
 - `ApplicationJsonMapper` (the test helper from Stage 3) now loads the real `spring.jackson` settings from `application.yml`.
 
@@ -668,7 +668,7 @@ Stage 6 verified most of the list below locally or against the Salesforce sandbo
 - Fix the pre-existing `audit_log.event_date` type mismatch (`date` column mapped as a timestamp), then consider enabling `hibernate.hbm2ddl.auto=validate`, so that future mapping and schema drift is caught at startup.
 - Remove the explicit `hibernate.dialect` setting (Hibernate warns it is unnecessary).
 - Consider storing the Redis `users` cache as JSON rather than Java serialization, so cache entries survive library upgrades (D25).
-- `dump.sql` is restored before every integration test class and resets all sequences. Consider loading it once per test run (test infrastructure). *Done in TC-1599: see [Server integration test database](../../docs/testing/server-integration-test-database.md).*
+- `dump.sql` is restored before every integration test class and resets all sequences. Consider loading it once per test run (test infrastructure). *Done in TC-1599: see [Server integration test database](../developer/testing/server-integration-test-database.md).*
 - Pre-existing, found by the repository sweep:
   - `SavedListLinkRepository`'s `saved_list_link` table doesn't exist (the entity is marked as possible zombie code);
   - `CandidateRepository.findByIdIn(String, Pageable)` binds a SQL fragment as a parameter, so it fails with a syntax error for any value. It is unused (both callers pass a collection, which uses the other overload), so it can be removed.
