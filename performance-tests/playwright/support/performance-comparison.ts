@@ -21,8 +21,8 @@
  * percentage using their median durations. Positive values indicate slower results;
  * negative values indicate faster results.
  * Returns null differences when a valid comparison cannot be made and ignores
- * provisional baseline values. Writes the comparison to a separate JSON file.
- * This module only compares measurements; it does not classify regressions.
+ * provisional baseline values. Classifies comparable journeys using both signed
+ * differences and configurable thresholds, then writes a reporting-only JSON file.
  */
 
 import {execFileSync} from 'node:child_process';
@@ -31,6 +31,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {BASELINE_KEY, SAMPLE_COUNT} from './performance-baseline';
 import {BUCKET, REGION, validateHistoryCandidate} from './performance-history';
+import {classifyChange, DEFAULT_THRESHOLDS, readClassificationThresholds,
+  validateClassificationThresholds} from './performance-classification';
+import type {ClassificationThresholds} from './performance-classification';
 import type {PerformanceResult} from './performance-result';
 
 type Aws = (args: string[]) => string;
@@ -45,9 +48,12 @@ function validDuration(value: unknown): value is number {
 
 /**
  * Matches current measurements to the confirmed healthy baseline by journey ID.
- * Calculates signed differences and leaves unavailable comparisons as null.
+ * Calculates signed differences and classifies them without changing the original
+ * measurements. Unavailable comparisons have a null classification.
  */
-export function compareAgainstBaseline(result: PerformanceResult, baseline: unknown) {
+export function compareAgainstBaseline(result: PerformanceResult, baseline: unknown,
+    thresholds: ClassificationThresholds = DEFAULT_THRESHOLDS) {
+  validateClassificationThresholds(thresholds);
   if (baseline !== null && (!isRecord(baseline) || baseline.schemaVersion !== 1 ||
       baseline.environment !== result.environment || baseline.target !== result.target ||
       (baseline.status !== 'READY' && baseline.status !== 'COLLECTING BASELINE') ||
@@ -65,6 +71,8 @@ export function compareAgainstBaseline(result: PerformanceResult, baseline: unkn
     environment: result.environment,
     target: result.target,
     baselineStatus: ready ? 'READY' : 'COLLECTING BASELINE',
+    classificationMode: 'REPORTING_ONLY',
+    thresholds,
     journeys: result.journeys.map(journey => {
       const matches = baselineJourneys.filter((entry): entry is Record<string, unknown> =>
           isRecord(entry) && entry.id === journey.id);
@@ -77,12 +85,15 @@ export function compareAgainstBaseline(result: PerformanceResult, baseline: unkn
           ? currentMs - baselineMs : null;
       const percentage = baselineMs !== null && baselineMs > 0 && differenceMs !== null
           ? differenceMs / baselineMs * 100 : null;
+      const percentageDifference = percentage !== null && Number.isFinite(percentage)
+          ? percentage : null;
       return {
         id: journey.id,
         baselineMs,
         currentMs,
         differenceMs,
-        percentageDifference: percentage !== null && Number.isFinite(percentage) ? percentage : null,
+        percentageDifference,
+        classification: classifyChange(differenceMs, percentageDifference, thresholds),
       };
     }),
   };
@@ -123,12 +134,13 @@ function readBaseline(runAws: Aws): unknown {
 
 /**
  * Validates the current result against the expected deployment SHA, then compares
- * it with the S3 baseline and writes the comparison JSON for later classification.
+ * it with the S3 baseline and writes the classified comparison JSON. A reported
+ * regression is not an execution failure.
  */
 export function compareAndSaveResult(resultFile: string, outputFile: string, sha: string,
-    runAws: Aws) {
+    runAws: Aws, thresholds: ClassificationThresholds = DEFAULT_THRESHOLDS) {
   const result = validateHistoryCandidate(JSON.parse(readFileSync(resultFile, 'utf8')), sha);
-  const comparison = compareAgainstBaseline(result, readBaseline(runAws));
+  const comparison = compareAgainstBaseline(result, readBaseline(runAws), thresholds);
   writeFileSync(outputFile, JSON.stringify(comparison, null, 2) + '\n');
   return comparison;
 }
@@ -142,8 +154,11 @@ if (require.main === module) {
     const comparison = compareAndSaveResult(resultFile, outputFile, process.env.EXPECTED_SHA ?? '',
         args => execFileSync('aws', args, {
           encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
-        }));
+        }), readClassificationThresholds(process.env));
     console.log(`[performance-comparison] ${comparison.baselineStatus}; saved ${outputFile}`);
+    for (const journey of comparison.journeys) {
+      console.log(`[performance-comparison] ${journey.id}: ${journey.classification ?? 'NOT CLASSIFIED'} (reporting only)`);
+    }
   } catch (error) {
     console.error(`[performance-comparison] ${error instanceof Error ? error.message : 'Unknown failure'}`);
     process.exitCode = 1;
