@@ -311,3 +311,39 @@ aws cloudwatch put-metric-alarm --alarm-name tbb-prod-lambda-errors \
   --threshold 0 --comparison-operator GreaterThanThreshold --treat-missing-data notBreaching \
   --alarm-actions $TOPIC --ok-actions $TOPIC --tags "${TAGS[@]}"
 ```
+
+## Addendum: IAM password policy for TBB prod, and TBB account decommissioning (TC-1625)
+
+**Date:** 2026-12-23
+**Status:** Accepted
+**Issue:** TC-1625
+
+### Manual change: IAM account password policy in TBB prod
+
+Vanta's "Password policy configured for infrastructure" test (ISO 27001) was
+failing for TBB prod (account `968457613372`). On 2026-12-23 an IAM account
+password policy was set **manually** in the console, matching the policy applied
+to OPC prod and OPC staging through Terraform on 2026-12-15
+(`infra/aws/terraform/opc-prod/iam-account.tf`,
+`infra/aws/terraform/opc-staging/iam-account.tf`).
+
+| Setting | Value |
+|---|---|
+| Minimum password length | 14 |
+| Require lowercase / uppercase / numbers / symbols | Yes / Yes / Yes / Yes |
+| Allow users to change their own password | Yes |
+| Password reuse prevention | 5 |
+| Password expiry (`max_password_age`, `hard_expiry`) | Not set, per NIST SP 800-63B (see the Terraform comments) |
+
+If the OPC policy changes, this one must be updated by hand to match.
+
+### Decommissioning TBB prod and TBB staging
+
+The services and databases in the TBB prod and TBB staging AWS accounts have been
+migrated to the OPC accounts (TBB staging under TC-1557). Both TBB accounts are to
+be closed; date to be confirmed.
+
+- Until then, any security setting applied to either account is an interim, manual
+  measure, recorded in this addendum.
+- Once closed, the accounts are removed from Vanta and their tests and controls no
+  longer apply.
