@@ -14,6 +14,17 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Compares the latest validated staging performance result against the confirmed
+ * healthy baseline from S3 before the history and baseline are updated.
+ * Matches journeys by ID and calculates the difference in milliseconds and
+ * percentage using their median durations. Positive values indicate slower results;
+ * negative values indicate faster results.
+ * Returns null differences when a valid comparison cannot be made and ignores
+ * provisional baseline values. Writes the comparison to a separate JSON file.
+ * This module only compares measurements; it does not classify regressions.
+ */
+
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -32,7 +43,10 @@ function validDuration(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
-/** Compare validated staging measurements with the confirmed healthy baseline only. */
+/**
+ * Matches current measurements to the confirmed healthy baseline by journey ID.
+ * Calculates signed differences and leaves unavailable comparisons as null.
+ */
 export function compareAgainstBaseline(result: PerformanceResult, baseline: unknown) {
   if (baseline !== null && (!isRecord(baseline) || baseline.schemaVersion !== 1 ||
       baseline.environment !== result.environment || baseline.target !== result.target ||
@@ -74,6 +88,10 @@ export function compareAgainstBaseline(result: PerformanceResult, baseline: unkn
   };
 }
 
+/**
+ * Reads the exact baseline object from S3, returning null if it does not exist.
+ * Separates normal baseline collection from AWS access or JSON errors.
+ */
 function readBaseline(runAws: Aws): unknown {
   const aws: Aws = args => runAws(['s3api', args[0], '--region', REGION,
     '--bucket', BUCKET, '--no-cli-pager', ...args.slice(1)]);
@@ -103,6 +121,10 @@ function readBaseline(runAws: Aws): unknown {
   }
 }
 
+/**
+ * Validates the current result against the expected deployment SHA, then compares
+ * it with the S3 baseline and writes the comparison JSON for later classification.
+ */
 export function compareAndSaveResult(resultFile: string, outputFile: string, sha: string,
     runAws: Aws) {
   const result = validateHistoryCandidate(JSON.parse(readFileSync(resultFile, 'utf8')), sha);

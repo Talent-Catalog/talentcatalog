@@ -14,6 +14,15 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Unit tests for validating and storing staging performance history.
+ * Checks that only complete, sanitized results for the verified deployment SHA
+ * are eligible for storage. Failed journeys, missing repetitions, API errors
+ * and unsafe or unexpected data must be rejected before contacting S3.
+ * Verifies that provisional history uses an immutable object key and that
+ * conditional upload failures are reported without overwriting existing results.
+ */
+
 import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -27,6 +36,7 @@ const sha = 'a'.repeat(40);
 const timestamp = '2026-12-03T09:30:00.123Z';
 const ids = ['candidate-search', 'jobs', 'candidate-details', 'saved-search'];
 
+/** Creates a valid complete staging result for testing history eligibility. */
 function result(): PerformanceResult {
   return buildPerformanceResult({gitSha: sha, environment: 'staging', target: 'tbb'},
       ids.map(id => ({id, expectedRepetitions: 3, outcome: 'passed', payload: {
@@ -102,6 +112,10 @@ test('rejects extra fields, raw identifiers and query strings rather than upload
   }
 });
 
+/**
+ * Writes a test result to a temporary file and removes it after the check.
+ * Allows file validation and upload behavior to be tested in isolation.
+ */
 function withResultFile(value: unknown, check: (file: string) => void): void {
   const dir = mkdtempSync(join(tmpdir(), 'tc-performance-history-test-'));
   try {

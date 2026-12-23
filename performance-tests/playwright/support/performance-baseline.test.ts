@@ -14,6 +14,15 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Unit tests for calculating and saving the rolling staging performance baseline.
+ * Verifies that the latest five valid healthy runs are selected and that each
+ * journey uses the median rather than the average of its historical durations.
+ * Checks that invalid samples are skipped, provisional history stays separate,
+ * and insufficient history leaves the baseline in COLLECTING BASELINE status.
+ * Uses mocked S3 operations to test storage failures without accessing AWS.
+ */
+
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -23,6 +32,7 @@ import {buildPerformanceResult} from './performance-result';
 import type {PerformanceResult} from './performance-result';
 
 const sha = 'a'.repeat(40);
+/** Builds a valid synthetic run with predictable journey durations for median tests. */
 function sample(day: number, duration: number): PerformanceResult {
   const timestamp = `2026-12-${String(day).padStart(2, '0')}T09:30:00.123Z`;
   return buildPerformanceResult({gitSha: sha, environment: 'staging', target: 'tbb'},
@@ -35,10 +45,15 @@ function sample(day: number, duration: number): PerformanceResult {
       }})), 'passed', timestamp);
 }
 
+/** Creates the same timestamp and SHA-based key used by S3 history. */
 function key(result: PerformanceResult, prefix = HISTORY_PREFIX): string {
   return `${prefix}${result.timestamp.replace(/:/g, '-')}_${result.gitSha}.json`;
 }
 
+/**
+ * Simulates S3 listing, downloads and uploads and records their behavior.
+ * Allows baseline calculations and storage errors to be tested without AWS credentials.
+ */
 function mockS3(objects: Map<string, unknown>, failure?: string) {
   const reads: string[] = [];
   const writes: unknown[] = [];
@@ -68,6 +83,7 @@ function mockS3(objects: Map<string, unknown>, failure?: string) {
   return {aws, reads, writes};
 }
 
+/** Creates synthetic history for selected days and prefixes to test sample selection. */
 function history(days: number[], prefix = HISTORY_PREFIX): Map<string, unknown> {
   return new Map(days.map(day => {
     const result = sample(day, day * 100);

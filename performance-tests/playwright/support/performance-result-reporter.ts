@@ -14,6 +14,16 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Custom Playwright reporter that exports a single standard performance result.
+ * Collects journey declarations and their latest test attempt attachments when
+ * the Chromium performance suite finishes, then builds the validated report.
+ * Writes performance-result.json using a temporary file so interrupted writes
+ * cannot leave a partial report. Missing or invalid measurements prevent a
+ * successful result, even when the Playwright tests themselves passed.
+ * The output is used by the later history and comparison steps in CI.
+ */
+
 import type {FullConfig, FullResult, Reporter, Suite, TestCase} from '@playwright/test/reporter';
 import {mkdir, readFile, rm, writeFile, rename} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
@@ -27,6 +37,10 @@ export default class PerformanceResultReporter implements Reporter {
   private outputFile: string | undefined;
   private tests: TestCase[] = [];
 
+  /**
+   * Records the selected Chromium tests and result file location before execution.
+   * This allows missing or skipped journeys to be included in the final report.
+   */
   onBegin(config: FullConfig, suite: Suite): void {
     const project = config.projects.find(project => project.name === 'chromium');
     if (!project) throw new Error('Performance result reporter requires the chromium project');
@@ -34,6 +48,10 @@ export default class PerformanceResultReporter implements Reporter {
     this.tests = suite.allTests().filter(test => test.parent.project()?.name === 'chromium');
   }
 
+  /**
+   * Collects the latest journey attachments and writes a complete validated result file.
+   * Fails the reporter if the output is invalid or a passed suite has incomplete measurements.
+   */
   async onEnd(result: Pick<FullResult, 'status'>): Promise<{status: FullResult['status']} | void> {
     let temporaryFile: string | undefined;
     try {

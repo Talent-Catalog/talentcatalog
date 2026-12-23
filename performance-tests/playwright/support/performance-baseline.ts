@@ -14,6 +14,16 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Builds the rolling performance baseline used for future staging comparisons.
+ * Reads the latest five valid healthy runs from S3 and calculates the median
+ * of their journey medians independently for each of the four critical journeys.
+ * Until five healthy samples are available, the baseline is COLLECTING BASELINE.
+ * During collection, provisional history can produce a separate candidate baseline
+ * but is never treated as confirmed healthy history.
+ * Saves the baseline to S3 as staging/tbb/baseline.json.
+ */
+
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -30,11 +40,19 @@ type Aws = (args: string[]) => string;
 
 const SAMPLE_NAME = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z_[0-9a-f]{40}\.json$/;
 
+/**
+ * Filters and orders history keys from newest to oldest.
+ * This prevents duplicates and unrelated S3 objects from entering the baseline.
+ */
 function sampleKeys(keys: string[], prefix: string): string[] {
   return [...new Set(keys.filter(key => key.startsWith(prefix) &&
       SAMPLE_NAME.test(key.slice(prefix.length))))].sort().reverse();
 }
 
+/**
+ * Downloads and validates history until five usable samples are found.
+ * Skips invalid records but propagates S3 errors so inaccessible data is not treated as empty history.
+ */
 function latestSamples(keys: string[], prefix: string, file: string, aws: Aws): PerformanceResult[] {
   const samples: PerformanceResult[] = [];
   for (const key of sampleKeys(keys, prefix)) {
@@ -56,6 +74,10 @@ function latestSamples(keys: string[], prefix: string, file: string, aws: Aws): 
   return samples;
 }
 
+/**
+ * Calculates each journey's median from the selected historical runs.
+ * Reports a ready status only when all five measurements are available.
+ */
 function summarize(samples: PerformanceResult[], readyStatus: ReadyStatus) {
   const journeys = [...JOURNEYS].map(id => {
     // One sample per run: the already validated median of its three repetitions.
@@ -75,6 +97,10 @@ function summarize(samples: PerformanceResult[], readyStatus: ReadyStatus) {
   };
 }
 
+/**
+ * Loads history from S3, builds the healthy and optional provisional baselines,
+ * and saves the result for subsequent staging performance comparisons.
+ */
 export function calculateAndSaveBaseline(runAws: Aws) {
   const aws: Aws = args => runAws(['s3api', args[0], '--region', REGION,
     '--bucket', BUCKET, '--no-cli-pager', ...args.slice(1)]);

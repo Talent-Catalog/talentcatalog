@@ -14,16 +14,30 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Connects individual performance journey tests to the standard results report.
+ * Registers each journey ID and its expected number of repetitions, so the
+ * reporter can detect missing measurements even if a test is skipped.
+ * Validates and attaches measured runs as JSON for the standard reporter,
+ * without changing the existing diagnostic output from exploratory runs.
+ */
+
 import type {TestInfo} from '@playwright/test';
 import type {MeasuredRun} from './measurement-types';
 import {JOURNEY_ANNOTATION, JOURNEY_ATTACHMENT, normalizePayload} from './performance-result';
 
-/** Declare expected measurements even when a test is skipped by a failed warm-up. */
+/**
+ * Creates the journey annotation used by the reporter to identify expected measurements.
+ * This ensures skipped journeys are still included in the final report.
+ */
 export function performanceJourney(id: string, expectedRepetitions: number) {
   return {type: JOURNEY_ANNOTATION, description: JSON.stringify({id, expectedRepetitions})};
 }
 
-/** Keep existing exploratory runs and individual diagnostic JSON unchanged. */
+/**
+ * Validates and attaches measurements for the standard Playwright reporter.
+ * Marks invalid data without hiding test failures or changing exploratory diagnostics.
+ */
 export async function attachJourneyResult(
     testInfo: TestInfo, id: string, expectedRepetitions: number, runs: MeasuredRun[]
 ): Promise<void> {

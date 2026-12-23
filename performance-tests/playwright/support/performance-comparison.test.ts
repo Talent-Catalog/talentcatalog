@@ -14,6 +14,15 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Unit tests for comparing current staging results against the healthy baseline.
+ * Checks that journeys are matched by ID and that faster, slower and unchanged
+ * results produce the correct signed millisecond and percentage differences.
+ * Covers missing, incomplete, invalid and zero baselines, as well as deployment
+ * SHA validation and the generated comparison JSON.
+ * Uses mocked S3 operations to verify baseline reads and error handling.
+ */
+
 import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -27,6 +36,7 @@ import {buildPerformanceResult} from './performance-result';
 const sha = 'a'.repeat(40);
 const timestamp = '2026-12-17T07:00:00.000Z';
 
+/** Creates a valid staging result with known durations for testing signed differences. */
 function result() {
   return buildPerformanceResult({gitSha: sha, environment: 'staging', target: 'tbb'},
       [...JOURNEYS].map((id, i) => ({id, expectedRepetitions: 3, outcome: 'passed', payload: {
@@ -38,6 +48,7 @@ function result() {
       }})), 'passed', timestamp);
 }
 
+/** Creates a ready baseline with reversed journey order to test matching by ID. */
 function baseline() {
   return {
     schemaVersion: 1, environment: 'staging', target: 'tbb', status: 'READY',
@@ -105,6 +116,7 @@ test('rejects a baseline from a different environment, target or schema', () => 
   }
 });
 
+/** Creates temporary input and output paths for comparison tests and cleans them up. */
 function withFiles(check: (input: string, output: string) => void) {
   const directory = mkdtempSync(join(tmpdir(), 'tc-performance-comparison-test-'));
   try {
