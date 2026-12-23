@@ -76,6 +76,11 @@ jobs:
           allowed-account-ids: '164804461258'
 
       - name: Compare staging performance against the current healthy baseline
+        env:
+          PLAYWRIGHT_PERF_WARNING_PERCENT: ${{ vars.PLAYWRIGHT_PERF_WARNING_PERCENT }}
+          PLAYWRIGHT_PERF_WARNING_MS: ${{ vars.PLAYWRIGHT_PERF_WARNING_MS }}
+          PLAYWRIGHT_PERF_REGRESSION_PERCENT: ${{ vars.PLAYWRIGHT_PERF_REGRESSION_PERCENT }}
+          PLAYWRIGHT_PERF_REGRESSION_MS: ${{ vars.PLAYWRIGHT_PERF_REGRESSION_MS }}
         run: npm run perf:comparison:compare -- test-results/performance-result.json test-results/performance-comparison.json
 
       # For now, save only provisional samples.
