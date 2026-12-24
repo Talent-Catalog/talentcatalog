@@ -14,6 +14,16 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Defines the standard JSON format shared by the performance testing pipeline.
+ * Validates deployment metadata and journey measurements, normalizes API paths
+ * to remove identifiers and query strings, and calculates journey medians.
+ * Combines journey results into a single report with the deployment SHA, timestamp,
+ * environment, target and SUCCESS, FAILED or INCOMPLETE execution status.
+ * This status describes test execution, not whether a performance regression occurred.
+ * The standard result is used by the reporter, history and comparison modules.
+ */
+
 import type {IncompleteApiTiming, MeasuredRun} from './measurement-types';
 
 export type PerformanceExecutionStatus = 'SUCCESS' | 'FAILED' | 'INCOMPLETE';
@@ -87,7 +97,10 @@ function validHttpStatus(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599;
 }
 
-/** The caller must verify the deployment SHA using the existing verification script. */
+/**
+ * Validates staging environment variables, the target URL and the deployment SHA format.
+ * The caller must verify the actual deployment SHA using the existing verification script.
+ */
 export function readMetadata(env: Readonly<Record<string, string | undefined>>): PerformanceMetadata {
   const gitSha = env.PLAYWRIGHT_PERF_GIT_SHA;
   requireThat(typeof gitSha === 'string' && /^[0-9a-f]{40}$/.test(gitSha),
@@ -108,6 +121,10 @@ export function readMetadata(env: Readonly<Record<string, string | undefined>>):
   return {gitSha, environment: 'staging', target: 'tbb'};
 }
 
+/**
+ * Removes query strings and replaces unknown or identifying API path segments.
+ * This keeps stored performance results useful without exposing raw identifiers.
+ */
 function normalizePath(value: unknown): string {
   requireThat(typeof value === 'string' && value.startsWith('/api/'), 'Invalid API path');
   // Unknown path segments may be personal identifiers; never export them verbatim.
@@ -120,12 +137,20 @@ function normalizePath(value: unknown): string {
       }).join('/');
 }
 
+/**
+ * Validates the HTTP method and normalizes the API path.
+ * Keeps endpoint details consistent and safe across timing and failure records.
+ */
 function endpoint(value: unknown): {method: string; path: string} {
   requireThat(isRecord(value) && typeof value.method === 'string' &&
       /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(value.method), 'Invalid API method');
   return {method: value.method, path: normalizePath(value.path)};
 }
 
+/**
+ * Validates a measured repetition, including duration, API timings and failures.
+ * Returns only supported fields so invalid or unexpected data cannot enter the report.
+ */
 function normalizeRun(value: unknown, repetition: number): MeasuredRun {
   requireThat(isRecord(value) && value.repetition === repetition &&
       (value.durationMs === null || validDuration(value.durationMs)), 'Invalid measured repetition');
@@ -154,7 +179,10 @@ function normalizeRun(value: unknown, repetition: number): MeasuredRun {
   return {repetition, durationMs: value.durationMs, apiTimings, httpFailures, incompleteApiTimings};
 }
 
-/** Construct a safe common payload; recompute its median from completed measurements. */
+/**
+ * Validates a journey's measurement payload and recomputes its median.
+ * A null median indicates that not all expected repetitions completed successfully.
+ */
 export function normalizePayload(
     value: unknown, id: string, expectedRepetitions: number
 ): JourneyPayload {
@@ -173,7 +201,10 @@ export function normalizePayload(
   return {id, expectedRepetitions, medianDurationMs, runs};
 }
 
-/** Execution status is not a performance classification or a baseline eligibility decision. */
+/**
+ * Combines journey measurements and test outcomes into the standard performance report.
+ * Records failed and incomplete executions without deciding whether a regression occurred.
+ */
 export function buildPerformanceResult(
     metadata: PerformanceMetadata, entries: readonly JourneyEntry[],
     suiteStatus: SuiteStatus, timestamp: string

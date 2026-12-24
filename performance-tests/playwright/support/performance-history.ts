@@ -14,6 +14,16 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Validates staging performance results before they are stored for future use.
+ * Requires the verified deployment SHA, all four critical journeys, three measured
+ * repetitions per journey and complete API measurements without errors.
+ * Reuses the standard result validation to reject unsafe or inconsistent data.
+ * Saves eligible results in the provisional S3 history using unique keys and
+ * conditional uploads to prevent overwriting existing results.
+ * A successful test execution alone does not confirm that a run is healthy.
+ */
+
 import {execFileSync} from 'node:child_process';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
@@ -33,7 +43,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** Validate a complete canonical result. This is necessary, not sufficient, for health. */
+/**
+ * Checks that the result belongs to the verified staging deployment and contains
+ * complete, sanitized measurements without API failures. Eligibility is not proof of health.
+ */
 export function validateHistoryCandidate(value: unknown, expectedSha: string): PerformanceResult {
   if (!/^[0-9a-f]{40}$/.test(expectedSha) || !isRecord(value) ||
       value.schemaVersion !== 1 || value.gitSha !== expectedSha ||
@@ -71,7 +84,10 @@ export function validateHistoryCandidate(value: unknown, expectedSha: string): P
   return canonical;
 }
 
-/** Validate and serialize canonical data before the conditional S3 upload. */
+/**
+ * Validates and re-serializes the result before saving it to provisional S3 history.
+ * Uses a conditional upload to protect existing historical measurements.
+ */
 export function saveHistoryCandidate(file: string, sha: string,
     putObject: (args: string[]) => void): string {
   let value: unknown;
@@ -89,6 +105,10 @@ export function saveHistoryCandidate(file: string, sha: string,
   return `s3://${BUCKET}/${key}`;
 }
 
+/**
+ * Provides the command-line entry point used by CI to save performance history.
+ * Reads the result file and expected deployment SHA, then reports upload failures.
+ */
 function main(): void {
   const [file] = process.argv.slice(2);
   if (!file) throw new Error('Usage: performance-history.ts <performance-result.json>');

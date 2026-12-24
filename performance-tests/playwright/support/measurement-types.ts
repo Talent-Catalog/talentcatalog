@@ -14,6 +14,14 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Defines the shared data structures used to record performance measurements.
+ * Each measured run contains its repetition number, total journey duration,
+ * individual API request timings, HTTP or network failures, and incomplete timings.
+ * These types keep the journey tests and result processing consistent.
+ * A null duration represents a journey that did not complete its measurement.
+ */
+
 export type ApiTiming = {
   method: string;
   path: string;

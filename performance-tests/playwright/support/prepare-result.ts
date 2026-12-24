@@ -14,6 +14,15 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
+/**
+ * Prepares standard performance result collection before Playwright starts.
+ * Removes the previous performance-result.json and any temporary result file
+ * so CI cannot accidentally reuse measurements from an earlier deployment.
+ * Checks that the required staging metadata and deployment SHA are valid.
+ * Leaves other test diagnostics untouched and fails preparation if metadata
+ * validation or file cleanup fails.
+ */
+
 import {rmSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {readMetadata} from './performance-result';
