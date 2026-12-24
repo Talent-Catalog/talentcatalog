@@ -78,11 +78,10 @@ export class CvPreviewComponent implements OnInit, OnChanges {
    * @param cv
    */
   canPreviewCv(cv: CandidateAttachment): boolean {
-    if(cv.type == AttachmentType.file) {
-      return cv.fileType != 'docx';
-    } else {
-      return true;
+    if (cv.type === AttachmentType.file) {
+      return cv.fileType !== 'doc' && cv.fileType !== 'docx';
     }
+    return true;
   }
 
 }
