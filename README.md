@@ -537,6 +537,9 @@ See the Testing page on the
 for information on running and writing tests, generating coverage reports,
 and troubleshooting test failures.
 
+Server integration tests share one database for the whole test run. Before writing
+one, read [Server integration test database](docs/developer/testing/server-integration-test-database.md).
+
 ## Upgrades ##
 
 ### Angular ###

@@ -8,6 +8,8 @@ published to GitHub Pages; it's read on GitHub.
 - [Karma/Jasmine to Vitest migration](testing/karma-jasmine-to-vitest.md) — TC-1610, moving the
   Angular portals' unit tests off Karma/Jasmine onto Vitest.
 - [Legacy Protractor to Playwright migration](testing/legacy-protractor-to-playwright.md)
+- [Server integration test database](testing/server-integration-test-database.md) — TC-1599,
+  how integration tests share one database per test run, and how to write tests for it.
 
 ## Module READMEs
 
