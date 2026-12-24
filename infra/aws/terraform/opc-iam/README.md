@@ -24,6 +24,18 @@ Rationale:
 - `Managed policies per group` has a hard account quota of 10. This affects how
   Developer permissions are represented (details below).
 
+Exception (TC-1625):
+
+- The `HumansRequireMFA` group and its customer-managed policy (also named
+  `HumansRequireMFA`) are managed in Terraform, in `iam-account.tf` in
+  `opc-staging/` and `opc-prod/`.
+- Purpose: from `2027-01-11`, deny everything except self-service password and
+  MFA set-up unless the user is signed in with MFA.
+- Group membership is managed by hand in the AWS Console, not through Terraform.
+- Only human console users may be added. Never add service users with access
+  keys (e.g. `cicd-ecr-push`, `tc-dev-s3-access`), and never the Terraform
+  runner: their calls can't carry MFA and would be denied.
+
 ## Groups
 
 ### Administrators
