@@ -81,7 +81,9 @@ jobs:
             -t tc-perf:${{ github.sha }} .
 
       - name: Prepare output dirs
-        run: mkdir -p perf-reports perf-summary perf-raw
+        # build/reports/gatling is a mount point. If it doesn't exist, Docker creates build/reports
+        # as root, and Gradle 9 then can't write its problems report there.
+        run: mkdir -p perf-reports perf-summary perf-raw build/reports/gatling
 
       - name: Run simulations
         env:
