@@ -59,5 +59,6 @@ Each sample is encoded with the corresponding payload text above, the resulting 
 ## Notes
 
 - These files are documentation/test fixtures only.
-- They are not referenced by application code or automated tests.
+- They are used by the decoder unit test (served through the `testing` configuration in
+  `angular.json`), the Playwright fixtures and the `scripts/verify-plus/` tools.
 - PNG assets are generated manually in support of iterative development and testing.

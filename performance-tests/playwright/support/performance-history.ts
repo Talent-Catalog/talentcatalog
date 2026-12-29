@@ -20,11 +20,13 @@ import {isDeepStrictEqual} from 'node:util';
 import {buildPerformanceResult} from './performance-result';
 import type {JourneyEntry, PerformanceResult} from './performance-result';
 
-const BUCKET = 'opc-staging-performance-results';
+export const BUCKET = 'opc-staging-performance-results';
+export const HISTORY_PREFIX = 'staging/tbb/history/';
+export const REGION = 'eu-west-2';
 // TODO (roadmap 13-15): write classified healthy runs to history/ only.
 // A successful execution is not evidence that a release has no regression.
-const PREFIX = 'staging/tbb/history/provisional/';
-const JOURNEYS = new Set(['candidate-search', 'jobs', 'candidate-details', 'saved-search']);
+export const PROVISIONAL_PREFIX = `${HISTORY_PREFIX}provisional/`;
+export const JOURNEYS = new Set(['candidate-search', 'jobs', 'candidate-details', 'saved-search']);
 const REPETITIONS = 3;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -81,8 +83,8 @@ export function saveHistoryCandidate(file: string, sha: string,
   const result = validateHistoryCandidate(value, sha);
   // Re-serialize canonical fields; never upload hidden duplicate JSON keys.
   writeFileSync(file, JSON.stringify(result, null, 2) + '\n');
-  const key = `${PREFIX}${result.timestamp.replace(/:/g, '-')}_${result.gitSha}.json`;
-  putObject(['s3api', 'put-object', '--region', 'eu-west-2', '--bucket', BUCKET,
+  const key = `${PROVISIONAL_PREFIX}${result.timestamp.replace(/:/g, '-')}_${result.gitSha}.json`;
+  putObject(['s3api', 'put-object', '--region', REGION, '--bucket', BUCKET,
     '--key', key, '--body', file, '--content-type', 'application/json', '--if-none-match', '*']);
   return `s3://${BUCKET}/${key}`;
 }

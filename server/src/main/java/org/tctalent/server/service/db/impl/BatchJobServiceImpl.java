@@ -66,24 +66,6 @@ public class BatchJobServiceImpl implements BatchJobService {
     return !sb.isEmpty() ? sb.toString() : "No job executions found.";
   }
 
-  //The execution id based stop and restart are deprecated in Spring Batch 6 but are kept because
-  //they report unknown execution ids in the same way as before (NoSuchJobExecutionException).
-  @SuppressWarnings("removal")
-  @Override
-  public String stopJobExecution(Long executionId) throws Exception {
-    boolean stopped = jobOperator.stop(executionId);
-    return stopped
-        ? "Job execution " + executionId + " stop initiated successfully."
-        : "Job execution " + executionId + " could not be stopped (maybe already completed or not running).";
-  }
-
-  @SuppressWarnings("removal")
-  @Override
-  public String restartJobExecution(Long executionId) throws Exception {
-    Long newExecutionId = jobOperator.restart(executionId);
-    return "Job execution " + executionId + " was restarted successfully with new execution ID: " + newExecutionId;
-  }
-
   @Override
   public String launchJob(Job job, boolean onlyOncePerDay) throws JobExecutionException {
     try {
