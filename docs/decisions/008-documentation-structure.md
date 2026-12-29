@@ -1,7 +1,7 @@
 # ADR 008: Documentation Structure — One Home for Docs, Pages for Release Notes Only
 
 **Date:** 2026-12-01
-**Status:** Proposed
+**Status:** Accepted
 **Issue:** [TC-1639](https://linear.app/open-pathway-collective/issue/TC-1639) (GitHub #4020)
 
 ## Context
@@ -194,6 +194,14 @@ Consequences.
 - **Pages build:** the landing page changes from none to `docs/index.md`. Contributor
   folders disappear from the published site, which removes their pages' current URLs.
   These pages were not intended for users, and their content stays on GitHub.
+- **Known exception: release-note image paths don't render on GitHub.** Release-note and
+  feature pages keep their pre-migration URLs via `permalink:`, which stay flat
+  (`/v270`, `/v270/match_explanations`) even though the files move into
+  `release-notes/v2.7.0/`. Their image paths are therefore written relative to that old,
+  flat URL (for example `../release-notes/v2.7.0/images/…` from a feature page), which is
+  correct on the published site but does not resolve when the Markdown is viewed directly
+  on GitHub. This is accepted because release notes are read on the published site, not on
+  GitHub, and is scoped to `docs/release-notes/` only.
 - **Ongoing:** new documentation has a defined place, and the ADR and developer indexes
   must be kept up to date when documents are added.
 - **Follow-up ticket:** rename `ui/candidate-portal/docs/verify-plus/` to a fixtures
@@ -220,9 +228,9 @@ Consequences.
 - **Publish everything to Pages, with sections.** Keeps one site, but contributor pages
   have links that only work on GitHub and are not useful to users.
 
-## Open Questions for Review
+## Resolutions
 
-1. Release folder naming: `v2.7.0/` (proposed, matches version numbers) or `v270/`
-   (matches existing URLs). Permalinks keep URLs unchanged either way.
-2. Should `reports/` be split further (for example `reports/migrations/`) now, or only
-   when it grows?
+1. **Release folder naming:** release folders are named `v2.7.0/`, `v2.6.0/` and so on, matching
+   version numbers. Permalinks keep existing URLs unchanged.
+2. **`reports/` structure:** `reports/` stays flat for now, and can be split further (for example
+   `reports/migrations/`) if and when it grows.

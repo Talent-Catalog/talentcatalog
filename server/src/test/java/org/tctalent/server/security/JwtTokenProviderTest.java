@@ -25,9 +25,9 @@ import static org.mockito.Mockito.when;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
+import javax.crypto.SecretKey;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ class JwtTokenProviderTest {
   @Mock
   private User user;
 
-  private Key jwtSecret;
+  private SecretKey jwtSecret;
   private final int jwtExpirationInMs = 3_600_000;
   private AutoCloseable mocks;
 
@@ -84,7 +84,7 @@ class JwtTokenProviderTest {
   @Test
   void afterPropertiesSet_initializesJwtSecret() {
     jwtTokenProvider.afterPropertiesSet();
-    java.security.Key initializedKey = getField(jwtTokenProvider, "jwtSecret");
+    SecretKey initializedKey = getField(jwtTokenProvider, "jwtSecret");
     assertNotNull(initializedKey, "JWT secret key should be initialized");
   }
 
@@ -99,11 +99,11 @@ class JwtTokenProviderTest {
     String token = jwtTokenProvider.generateToken(authentication);
 
     assertNotNull(token, "Generated token should not be null");
-    Claims claims = Jwts.parserBuilder()
-        .setSigningKey(jwtSecret)
+    Claims claims = Jwts.parser()
+        .verifyWith(jwtSecret)
         .build()
-        .parseClaimsJws(token)
-        .getBody();
+        .parseSignedClaims(token)
+        .getPayload();
 
     assertEquals(username, claims.getSubject(), "Token subject should match username");
     assertNotNull(claims.getIssuedAt(), "Token should have issued-at date");
@@ -121,11 +121,11 @@ class JwtTokenProviderTest {
     String token = jwtTokenProvider.generateToken(authentication);
 
     assertNotNull(token, "Generated token should not be null");
-    Claims claims = Jwts.parserBuilder()
-        .setSigningKey(jwtSecret)
+    Claims claims = Jwts.parser()
+        .verifyWith(jwtSecret)
         .build()
-        .parseClaimsJws(token)
-        .getBody();
+        .parseSignedClaims(token)
+        .getPayload();
 
     assertEquals(username, claims.getSubject(), "Token subject should match username");
     assertNull(claims.getExpiration(), "Candidate token should have no expiration");
@@ -138,11 +138,11 @@ class JwtTokenProviderTest {
     String token = jwtTokenProvider.generateToken(authentication);
 
     assertNotNull(token, "Generated token should not be null");
-    Claims claims = Jwts.parserBuilder()
-        .setSigningKey(jwtSecret)
+    Claims claims = Jwts.parser()
+        .verifyWith(jwtSecret)
         .build()
-        .parseClaimsJws(token)
-        .getBody();
+        .parseSignedClaims(token)
+        .getPayload();
 
     assertNull(claims.getSubject(), "Token subject should be null for non-TcUserDetails principal");
     assertNotNull(claims.getExpiration(), "Token should have expiration date");
@@ -152,9 +152,9 @@ class JwtTokenProviderTest {
   void getUsernameFromJwt_extractsUsername() {
     String username = "testuser";
     String token = Jwts.builder()
-        .setSubject(username)
-        .setIssuedAt(new Date())
-        .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+        .subject(username)
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
         .signWith(jwtSecret)
         .compact();
 
@@ -166,9 +166,9 @@ class JwtTokenProviderTest {
   @Test
   void validateToken_withValidToken_returnsTrue() {
     String token = Jwts.builder()
-        .setSubject("testuser")
-        .setIssuedAt(new Date())
-        .setExpiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+        .subject("testuser")
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
         .signWith(jwtSecret)
         .compact();
 
