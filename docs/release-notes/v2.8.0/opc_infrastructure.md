@@ -23,7 +23,7 @@ infrastructure. With this release, that move is complete.
 
 ## 🏠 A New Home
 
-Its services and its database have moved to OPC's own cloud account, joining the infrastructure we
+Talent Catalog's services and its database have moved to OPC's own cloud account, joining the infrastructure we
 consolidated there in [v2.7.0](../v270/platform_and_security).
 
 Having everything in one place, under the organisation that maintains it, makes Talent Catalog
