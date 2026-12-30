@@ -11,9 +11,9 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/SecurityCompliance.png"
-         alt="Illustrative graphic (not a screenshot): a shield in front of a progress ring
-              filled to 70%, with small icons for monitoring, access control and software
-              updates around it"
+         alt="Up 30 points. Stronger security. A compliance score ring at 70%, with tiles for
+              monitoring and alerts, identity and access, code and dependencies, and data
+              classification."
     >
 </div>
 
@@ -31,8 +31,8 @@ with us need to know it's well protected, and to be able to check.
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/ComplianceScoreProgress.png"
-         alt="Illustrative chart (not a screenshot): a compliance score bar rising from 40% to
-              70%, with a dashed target line at 85% marked Next release"
+         alt="Bar chart of our compliance score: 40% at v2.7.0, 70% at v2.8.0, up 30 points, and a
+              target of 85% or more for the next release. Goal: fully audit-ready in 2027."
     >
 </div>
 

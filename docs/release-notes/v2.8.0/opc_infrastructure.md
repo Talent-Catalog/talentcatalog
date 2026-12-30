@@ -11,9 +11,10 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/OpcInfrastructure.png"
-         alt="Illustrative graphic (not a screenshot): the Talent Catalog logo settling into a
-              new home labelled Open Pathway Collective, with the tctalent.org address unchanged
-              above it"
+         alt="New home. Same address. Talent Catalog's application and database, API and skills
+              extraction service now in the Open Pathway Collective cloud, at tctalent.org,
+              api.tctalent.org and skills.tctalent.org, with the Talent Beyond Boundaries account
+              retiring. No downtime, nothing to change."
     >
 </div>
 
@@ -40,11 +41,9 @@ exactly as before.
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/OpcMigrationOverview.png"
-         alt="Illustrative diagram (not a screenshot): three boxes labelled Talent Catalog
-              application and database, API, and Skills extraction service, each moving from a
-              TBB cloud account on the left to an OPC cloud account on the right, with their web
-              addresses tctalent.org, api.tctalent.org and skills.tctalent.org travelling with
-              them"
+         alt="Three services moved from TBB to OPC: the application and database (tctalent.org), the
+              API (api.tctalent.org) and skills extraction (skills.tctalent.org). Same addresses, no
+              downtime."
     >
 </div>
 

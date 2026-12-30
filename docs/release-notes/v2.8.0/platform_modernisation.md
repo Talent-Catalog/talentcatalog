@@ -11,8 +11,10 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PlatformModernisation.png"
-         alt="Illustrative graphic (not a screenshot): the three Talent Catalog portals and the
-              server drawn as building blocks, with older worn blocks being swapped for new ones"
+         alt="Fully upgraded. Current. Supported. The admin, candidate and public portals on
+              Angular 22, the server on Spring Boot 4 and jjwt 0.13, and tests and tooling on
+              Vitest, Playwright and Sass modules. Retired: Angular 17, Spring Boot 3, Karma and
+              Protractor."
     >
 </div>
 
@@ -23,9 +25,9 @@ work on.
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PlatformVersionUpgrades.png"
-         alt="Illustrative graphic (not a screenshot): a before-and-after table of version
-              badges: Angular 17.3 to 22.2, TypeScript 5.2 to 6.0, Spring Boot 3.5 to 4.1,
-              Karma to Vitest, Protractor retired, jjwt 0.11 to 0.13"
+         alt="Version upgrades: Angular 17.3 to 22.2, TypeScript 5.2 to 6.0, Spring Boot 3.5 to 4.1,
+              Karma to Vitest, Protractor to Playwright, Sass @import to Sass modules, jjwt 0.11 to
+              0.13. The Java 17 runtime is unchanged."
     >
 </div>
 

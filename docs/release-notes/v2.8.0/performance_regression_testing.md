@@ -11,9 +11,9 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PerformanceRegressionTesting.png"
-         alt="Illustrative graphic (not a screenshot): a stopwatch over a simple line chart of
-              page timings, with a steady baseline band and each new measurement plotted
-              against it"
+         alt="Every change. Measured. Journey timings plotted run by run against a baseline band
+              from healthy runs, for four key journeys: candidate search, jobs, candidate details
+              and saved searches."
     >
 </div>
 
@@ -32,9 +32,9 @@ staging, where they're harmless, before they reach production.
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PerformancePipeline.png"
-         alt="Illustrative flow diagram (not a screenshot): six steps from left to right: Deploy
-              to staging, Check version, Warm up, Measure four journeys, Save healthy results,
-              Update baseline"
+         alt="Six steps on every staging deployment: settle, check version, warm up, measure four
+              journeys, record healthy runs, and update the baseline from the median of the last
+              five healthy runs. Next: compare each run with the baseline automatically."
     >
 </div>
 
