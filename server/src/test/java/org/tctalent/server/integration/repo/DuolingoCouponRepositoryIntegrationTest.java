@@ -26,15 +26,12 @@ import static org.tctalent.server.integration.helper.TestDataFactory.createAndSa
 import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveUnassignedDuolingoCoupon;
 import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveUser;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.tctalent.server.integration.helper.BaseJpaIntegrationTest;
-import org.tctalent.server.integration.helper.PostgresTestContainer;
 import org.tctalent.server.model.db.Candidate;
 import org.tctalent.server.model.db.DuolingoCoupon;
 import org.tctalent.server.model.db.DuolingoCouponStatus;
@@ -61,11 +58,6 @@ public class DuolingoCouponRepositoryIntegrationTest extends BaseJpaIntegrationT
   private DuolingoCoupon testCoupon;
   private Candidate testCandidate;
 
-
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
   /**
    * Sets up test data by creating a user, a candidate, and two Duolingo coupons (one assigned, one unassigned).
    */

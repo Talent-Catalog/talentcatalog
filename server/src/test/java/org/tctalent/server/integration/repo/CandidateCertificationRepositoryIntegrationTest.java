@@ -25,14 +25,11 @@ import static org.tctalent.server.integration.helper.TestDataFactory.createAndSa
 import static org.tctalent.server.integration.helper.TestDataFactory.createAndSaveUser;
 import static org.tctalent.server.integration.helper.TestDataFactory.createCandidateCertification;
 
-import java.io.IOException;
 import java.util.List;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.tctalent.server.integration.helper.BaseJpaIntegrationTest;
-import org.tctalent.server.integration.helper.PostgresTestContainer;
 import org.tctalent.server.model.db.Candidate;
 import org.tctalent.server.model.db.CandidateCertification;
 import org.tctalent.server.model.db.User;
@@ -54,11 +51,6 @@ public class CandidateCertificationRepositoryIntegrationTest extends BaseJpaInte
 
   private CandidateCertification testCertification;
   private Candidate testCandidate;
-
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
 
   /**
    * Sets up test data by creating a user, candidate, and two certifications associated with the candidate.

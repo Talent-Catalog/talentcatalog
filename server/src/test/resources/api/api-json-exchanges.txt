@@ -52,7 +52,7 @@
 
 ### get candidate
 200 application/json
-{"whatsapp":"+61 400 000 001","gender":"female","pendingTerms":false,"linkedInLink":"https://linkedin.example/tc1189","updatedDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","potentialDuplicate":false,"createdDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","phone":"+61 400 000 000","dob":"1990-05-17","unhcrRegistered":"Yes","candidateNumber":"TC1189API1","verifyPlusConsented":false,"id":<property.id>,"allNotifications":false,"muted":false,"user":{"firstName":"Api","lastName":"Tester","emailVerified":false,"createdDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","partner":{"id":1},"id":<tc1189_api_candidate.id>,"email":"tc1189_api_candidate@example.com"},"unhcrStatus":"RegisteredAsylum","selected":false,"status":"active"}
+{"whatsapp":"+61 400 000 001","gender":"female","pendingTerms":false,"linkedInLink":"https://linkedin.example/tc1189","updatedDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","potentialDuplicate":false,"createdDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","phone":"+61 400 000 000","dob":"1990-05-17","unhcrRegistered":"Yes","candidateNumber":"TC1189API1","verifyPlusConsented":false,"id":<candidate.id>,"allNotifications":false,"muted":false,"user":{"firstName":"Api","lastName":"Tester","emailVerified":false,"createdDate":"dddd-dd-ddTdd:dd:dd.fraction+hh:mm","partner":{"id":1},"id":<tc1189_api_candidate.id>,"email":"tc1189_api_candidate@example.com"},"unhcrStatus":"RegisteredAsylum","selected":false,"status":"active"}
 
 ### get candidate extended
 400 application/json

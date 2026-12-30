@@ -18,6 +18,8 @@ package org.tctalent.server.integration.helper;
 
 import java.io.IOException;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.platform.commons.support.AnnotationSupport;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -25,8 +27,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * Abstract base class for integration tests that interact with the `tctalent` database.
- * It initializes a shared PostgreSQL container to be reused across all test classes,
- * ensuring consistent database state and improved performance.
+ * It initializes a shared PostgreSQL container to be reused across all test classes. The
+ * database is restored from dump.sql once per test run and then shared, so tests which commit
+ * data must clean it up (or roll back with {@code @Transactional}).
  * To use, simply extend this class—no additional setup is required in your test classes.
  */
 @Testcontainers
@@ -35,11 +38,16 @@ public abstract class BaseDBIntegrationTest {
 
 
   /**
-   * Initializes the PostgreSQL container before executing any test cases.
+   * Initializes the PostgreSQL container before executing any test cases. The database is
+   * restored from dump.sql once per test run, or again for a class annotated with
+   * {@link FreshDatabase}.
    */
   @BeforeAll
-  public static void startDBContainer() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
+  public static void startDBContainer(TestInfo testInfo) throws IOException, InterruptedException {
+    boolean freshDatabase = testInfo.getTestClass()
+        .map(testClass -> AnnotationSupport.isAnnotated(testClass, FreshDatabase.class))
+        .orElse(false);
+    PostgresTestContainer.startContainer(freshDatabase);
   }
 
   /**

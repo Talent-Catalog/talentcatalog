@@ -21,12 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.tctalent.server.data.ChatbotTestData.createBotMessage;
 import static org.tctalent.server.data.ChatbotTestData.createUserMessage;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -34,7 +32,6 @@ import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.tctalent.server.integration.helper.BaseJpaIntegrationTest;
-import org.tctalent.server.integration.helper.PostgresTestContainer;
 import org.tctalent.server.model.db.chatbot.ChatbotMessage;
 import org.tctalent.server.repository.db.ChatbotMessageRepository;
 
@@ -44,11 +41,6 @@ class ChatbotMessageRepositoryIntegrationTest extends BaseJpaIntegrationTest {
   @Autowired private JdbcTemplate jdbcTemplate;
 
   private UUID sessionId;
-
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
 
   @BeforeEach
   void setUp() {

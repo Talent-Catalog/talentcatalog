@@ -21,9 +21,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Deletes the Spring Batch metadata of jobs run by integration tests.
  * <p>
- * Tests which run batch jobs commit their metadata. The shared test database is reloaded from
- * dump.sql before each test class, which resets the batch sequences - so metadata left behind
- * would clash with the ids of later tests' job executions.
+ * Tests which run batch jobs commit their metadata. The test database is shared by all test
+ * classes of a run, so these tests remove what they committed, leaving the database as they
+ * found it for later tests.
  * </p>
  */
 public final class BatchMetadataCleaner {

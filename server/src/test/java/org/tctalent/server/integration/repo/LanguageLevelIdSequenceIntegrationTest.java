@@ -24,13 +24,10 @@ import static org.tctalent.server.integration.helper.TestDataFactory.createAndSa
 import static org.tctalent.server.integration.helper.TestDataFactory.createSavedList;
 
 import jakarta.persistence.EntityManager;
-import java.io.IOException;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.tctalent.server.integration.helper.BaseJpaIntegrationTest;
-import org.tctalent.server.integration.helper.PostgresTestContainer;
 import org.tctalent.server.model.db.Language;
 import org.tctalent.server.model.db.LanguageLevel;
 import org.tctalent.server.model.db.SavedList;
@@ -51,11 +48,6 @@ class LanguageLevelIdSequenceIntegrationTest extends BaseJpaIntegrationTest {
   @Autowired private LanguageRepository languageRepository;
   @Autowired private SavedListRepository savedListRepository;
   @Autowired private UserRepository userRepository;
-
-  @BeforeAll
-  public static void setup() throws IOException, InterruptedException {
-    PostgresTestContainer.startContainer();
-  }
 
   @Test
   @DisplayName("a new language level gets an id from language_level_id_seq, above the existing ids")

@@ -97,6 +97,12 @@ class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
     /** Generated ids, and their labels used in the normalized output */
     private final Map<Long, String> ids = new LinkedHashMap<>();
 
+    /**
+     * Id of the property definition. It comes from its own sequence, so it can equal the id of
+     * another entity; it only appears in Spring Data REST links, so it is normalized there.
+     */
+    private Long propertyId;
+
     private final StringBuilder exchanges = new StringBuilder();
 
     @BeforeEach
@@ -119,7 +125,7 @@ class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
         definition.setDefinition(null);
         definition.setType(CandidatePropertyType.JSON);
         definition = candidatePropertyDefinitionRepository.saveAndFlush(definition);
-        ids.put(definition.getId(), "<property.id>");
+        propertyId = definition.getId();
 
         //Authentication
         String loginResponse = exchange("login",
@@ -228,7 +234,7 @@ class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
         user.setUsingMfa(mfaSecret != null);
         user.setMfaSecret(mfaSecret);
         user = userRepository.saveAndFlush(user);
-        ids.put(user.getId(), "<" + username + ".id>");
+        label(user.getId(), "<" + username + ".id>");
         return user;
     }
 
@@ -251,8 +257,17 @@ class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
         candidate = candidateRepository.saveAndFlush(candidate);
         candidateUser.setCandidate(candidate);
         userRepository.saveAndFlush(candidateUser);
-        ids.put(candidate.getId(), "<candidate.id>");
+        label(candidate.getId(), "<candidate.id>");
         return candidate;
+    }
+
+    private void label(Long id, String label) {
+        String other = ids.putIfAbsent(id, label);
+        if (other != null) {
+            throw new IllegalStateException(
+                "Ids of " + other + " and " + label + " are both " + id
+                    + ", so they cannot be told apart in the normalized output");
+        }
     }
 
     /** Replaces JWTs, generated ids and timestamps, keeping the format of the timestamps. */
@@ -260,6 +275,10 @@ class ApiJsonCompatibilityIntegrationTest extends BaseDBIntegrationTest {
         String s = body.replaceAll("eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+", "<jwt>");
         //Error responses contain the current time in epoch milliseconds
         s = s.replaceAll("\"timestamp\":\\d+", "\"timestamp\":<epochMillis>");
+        if (propertyId != null) {
+            s = s.replaceAll("/candidate-property-definitions/" + propertyId + "(?!\\d)",
+                "/candidate-property-definitions/<property.id>");
+        }
         //Ids are replaced where they appear as an "id" value or in a URL path
         for (Map.Entry<Long, String> id : ids.entrySet()) {
             s = s.replaceAll("(\"id\"\\s*:\\s*)" + id.getKey() + "(?!\\d)",
