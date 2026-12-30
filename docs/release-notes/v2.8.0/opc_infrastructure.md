@@ -56,11 +56,8 @@ exactly as before.
 
 ## 🔐 Secrets Kept Safer
 
-Every application needs a few secrets to run, such as passwords for its database and keys for
-the services it talks to. These are now held in secure parameter storage and read by the
-application only when it starts, rather than being copied into its configuration. Sensitive
-values are never written out in plain text, and the process for adding a new one is documented
-for the team.
+Passwords and keys the application needs are now held in secure parameter storage and read only
+when it starts, never stored in plain text. The process for adding one is documented.
 
 ## 🚀 What's Next
 

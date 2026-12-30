@@ -8,8 +8,8 @@ sass:
 
 This is a foundations release. Talent Catalog has moved to its new home on Open Pathway Collective
 infrastructure without any downtime, our security and compliance are substantially stronger, and
-the whole platform now runs on current, supported technology. The changes you'll see day to day
-are smaller, but useful, and they give us a solid base for what comes next.
+the whole platform now runs on current, supported technology. Day-to-day changes are smaller, but
+this release gives us a solid base for what comes next.
 
 # New Features
 
@@ -83,33 +83,23 @@ are smaller, but useful, and they give us a solid base for what comes next.
 
 # UI / UX Enhancements
 
-* In AI matching, the "Autopopulated from job" note under the requirements is now labelled
-  **Linked to job**, followed by the job's ID and name, so it's clearer that the search is linked
-  to that job.
-* On an unsaved search, a new **Unlink job** button (✕) next to the **Linked to job** note
-  removes the job from the search. The search keeps its requirements as its own copy, so any
-  later edits no longer change the job's matching requirements.
-* The loading indicator in the admin portal now uses a lightweight vector version of the Talent
-  Catalog logo instead of an image file, so it's smaller to download and stays sharp at any size.
+* In AI matching, a search linked to a job now shows **Linked to job** with the job's name. On an
+  unsaved search, a new ✕ button unlinks the job, and the search keeps its requirements.
+* The admin portal's loading indicator is now lighter and sharper.
 
 # General Improvements
 
-* AI matching and match explanations no longer need a job. Saved searches keep their own AI
-  matching requirements and get match explanations without a job attached, and lists pick up the
-  matching context of the search or list their candidates came from, so explanations work there
-  too.
-* All searches and lists for one job share that job's requirements. Refinements you make while
-  searching are kept, and later edits to the job description don't overwrite them.
-* If you've changed the requirements but haven't yet run (or, for a named search, saved) the
-  search, a message now explains that you need to do so before seeing match explanations for the
-  new requirements. If an explanation fails to generate, a **Try again** button appears.
+* AI matching and match explanations now work without a job. Saved searches keep their own
+  requirements, and lists pick up the requirements of the search they were saved from.
+* Searches and lists for the same job share its requirements, and refinements you make while
+  searching aren't overwritten when the job description changes. If you've edited the
+  requirements, a message prompts you to run or save the search to see updated explanations.
 * Want a quick overview of the Global Refugee Network? Watch this
   [short demo video](GRN_VIDEO_LINK_TBD).
 
 # Data Improvements
 
-* Moldova has been added to the country list, so it can now be selected wherever a country is
-  chosen, including country of residence.
+* Moldova has been added to the country list.
 
 # Performance Improvements
 
@@ -127,8 +117,7 @@ are smaller, but useful, and they give us a solid base for what comes next.
 
 # Bug Fixes
 
-* Safari: the jobs search no longer keeps refreshing, and interrupting your typing, while you edit
-  keywords.
+* Safari: the jobs search no longer refreshes while you type keywords.
 * Safari: checkboxes now display correctly in the admin and candidate portals.
 * Downloading a generated CV as PDF or Word no longer fails with an error when the CV contains
   formatting such as non-breaking spaces or line breaks. (Released as a hotfix on 6 Nov.)
@@ -136,23 +125,21 @@ are smaller, but useful, and they give us a solid base for what comes next.
 
 # Developer Notes
 
-**Upgrade note:** this release ships 3 new Flyway migrations (V2_33–V2_35), which run
-automatically: the Moldova country entry, a renamed Spring Batch job sequence
-(`batch_job_seq` → `batch_job_instance_seq`, required by Spring Batch 6), and advancing
-`language_level_id_seq` past existing IDs so LanguageLevel can use its own ID sequence. The
-minimum runtime is unchanged (Java 17), but the application now runs on Spring Boot 4.1.2.
-Spring Boot 4 and V2_34 must be deployed together: rolling back to a Spring Boot 3 build needs
-the sequence rename reversed by hand. During deployment, delete the Redis `users::*` keys, since
-Spring Boot 4 can't read users cached by Spring Boot 3. The ECS task now reads its configuration
-from SSM Parameter Store as container `secrets` (`valueFrom`), resolved when the task starts.
-Every parameter listed in `local.ssm_parameters` in `infra/aws/terraform/computing.tf` must exist
-under `/<app>/<env>/` before deploying: these are created by `terraform apply` from each
-environment's `main.tf` and `secrets.auto.tfvars`, so apply Terraform first. Parameters added by
-hand under that path are no longer picked up. Two are conditional: `AWS_CREDENTIALS_ACCESSKEY`
-and `AWS_CREDENTIALS_SECRETKEY` only exist when `enable_legacy_s3_credentials = true` (the
-default; `false` in GRN prod), and `S3_CANDIDATE_FILES_BUCKET` only when
-`cloudfront_enable = true`. The legacy TBB S3 credentials are kept only until data migration
-finishes. Full details are in the
+**Upgrade note:**
+
+* Three Flyway migrations (V2_33–V2_35) run automatically: Moldova, a renamed Spring Batch
+  sequence (required by Spring Batch 6), and an advanced `language_level_id_seq`.
+* Spring Boot 4 and V2_34 must deploy together. Rolling back to Spring Boot 3 means reversing the
+  sequence rename by hand.
+* Delete the Redis `users::*` keys during deployment: Spring Boot 4 can't read users cached by
+  Spring Boot 3.
+* The ECS task now reads its configuration from SSM Parameter Store at startup. Run
+  `terraform apply` first so every parameter in `local.ssm_parameters` exists; parameters added by
+  hand are no longer picked up.
+* The legacy TBB S3 credentials are controlled by `enable_legacy_s3_credentials` and will be
+  removed once data migration finishes.
+
+Full details are in the
 [Spring Boot 4 migration report](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/reports/TC-1189-spring-boot-4-migration-report.md).
 
 ## Test Coverage
@@ -216,7 +203,7 @@ Looking ahead to v2.9.0, we're working on:
 
 - **OAuth sign-in** with major identity providers.
 - **GRN admin portal readiness**, preparing the admin portal for the Global Refugee Network.
-- **The TC Redesign Programme**.
+- **The TC Redesign Programme**, focusing on the search experience and performance.
 - **Pushing past 85% compliance**, on the way to full audit readiness.
 
 ---

@@ -38,25 +38,17 @@ staging, where they're harmless, before they reach production.
     >
 </div>
 
-1. **Wait for staging to settle.** After a deployment, staging is given time to settle before
-   anything is measured, and no other staging deployment can start until validation has finished,
-   so measurements never overlap with a deployment.
-2. **Check the right version is running.** Staging is asked which version of the code it's
-   running, and the check stops if that isn't the version that was just deployed. The same check
-   runs again after measuring, so results can only ever be recorded against the right version.
-3. **Warm up.** A warm-up step signs in and opens candidate search and jobs first, so the
-   measurements reflect normal use rather than a system that has just started.
-4. **Measure four key journeys.** Automated browser tests (using Playwright) time four journeys
-   that recruitment and partner staff use every day: **candidate search**, **jobs**,
-   **candidate details** and **saved searches**. Each journey is run three times, and the middle
-   (median) time is used, so one slow or fast run doesn't skew the result.
-5. **Record the results.** Results are recorded in a standard format, including how long each
-   journey took and how long the server took to respond. A run is only saved to our performance
-   history if every journey completed with no errors. That history is kept in secure,
-   encrypted storage.
-6. **Update the baseline.** A baseline is calculated for each journey from the five most recent
-   healthy runs, again using the middle value. Until five healthy runs have been saved, the
-   baseline is shown as still being collected.
+1. **Wait for staging to settle.** Measuring starts only once the deployment has settled, and no
+   other staging deployment can start until it finishes.
+2. **Check the version.** Confirm staging is running the version just deployed, before and after
+   measuring.
+3. **Warm up.** Sign in and open candidate search and jobs, so measurements reflect normal use.
+4. **Measure four key journeys.** Playwright times **candidate search**, **jobs**, **candidate
+   details** and **saved searches**, three runs each, using the median.
+5. **Record the results.** Runs where every journey completed without errors are saved to secure,
+   encrypted performance history.
+6. **Update the baseline.** Each journey's baseline is the median of its five most recent healthy
+   runs.
 
 ## ⚙️ Under the Hood
 
@@ -70,7 +62,5 @@ staging, where they're harmless, before they reach production.
 
 ## 🚀 What's Next
 
-The pipeline now measures and records every staging deployment, and builds a baseline from healthy
-runs. The next step is to compare each new run against that baseline automatically, flagging a
-release that has become noticeably slower, so that only runs confirmed as healthy are added to
-the baseline.
+Next, each run will be compared against the baseline automatically, flagging any release that has
+become noticeably slower.

@@ -23,10 +23,8 @@ how well we can show that we do.
 
 ## 🌍 Why It Matters Now
 
-Attacks on online services are a regular feature of the news, and organisations of every size are
-affected. Organisations that share refugees' data with us need to know it is well protected, and
-to be able to check that for themselves. Strong, measurable security isn't optional for a
-platform like ours; it's part of earning that trust.
+Attacks on online services are in the news almost daily. Organisations that share refugees' data
+with us need to know it's well protected, and to be able to check.
 
 ## 📈 Measurable Progress
 
@@ -65,9 +63,8 @@ The sections below describe the work behind that number.
   a strong password policy is in place, permissions are granted through roles rather than
   attached directly to individual users, inactive users have been removed, and accounts are
   reviewed regularly. 2-Step Verification is now required for our Google Workspace accounts too.
-- **Old access keys rotated or retired.** Long-lived access keys have been rotated or retired.
-  The few legacy credentials still needed for data held in TBB's storage are now switched on only
-  where they're needed, and will be removed when that data has moved.
+- **Long-lived access keys rotated or retired.** The few legacy credentials still needed for TBB
+  data are switched on only where required.
 <!-- TODO: confirm TC-1660 (access review evidence for infrastructure-as-code controls); no
      merged PR on staging. -->
 - **Evidence of access reviews.** We now keep evidence that access to the infrastructure we
@@ -89,11 +86,9 @@ The sections below describe the work behind that number.
 
 ## 🗺️ Knowing Where Data Lives
 
-In [v2.7.0](../v270/platform_and_security) we introduced a **Data Inventory Map**, recording where
-user data is held across the platform, with each resource classified by the kind of user data it
-holds. Because those classifications are recorded directly in our infrastructure, they moved with
-the data: the production database in its new home is classified just as before. We always know
-where sensitive information lives and how carefully it must be protected.
+In [v2.7.0](../v270/platform_and_security) we introduced a **Data Inventory Map**, classifying
+where user data is held across the platform. Those classifications are recorded in our
+infrastructure, so they moved with the data to its new home.
 
 ## 🛠️ Keeping Software Supported
 
