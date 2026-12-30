@@ -55,8 +55,8 @@ staging, where they're harmless, before they reach production.
 - Results never include candidate data. Request details are reduced to timings, status codes and
   generic paths, with any IDs replaced by a placeholder.
 - The history is kept in its own storage bucket, which is private, encrypted, versioned and only
-  reachable over secure connections. The test pipeline can add new results, but never overwrite
-  existing ones, and can update the baseline.
+  reachable over secure connections. The test pipeline can add new results and update the
+  baseline, but never overwrite existing results.
 - The standard result format is documented in the
   [performance result README](https://github.com/Talent-Catalog/talentcatalog/blob/master/performance-tests/result-schema/README.md).
 

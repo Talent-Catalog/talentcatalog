@@ -23,9 +23,8 @@ infrastructure. With this release, that move is complete.
 
 ## 🏠 A New Home
 
-Talent Catalog now runs entirely on OPC infrastructure. Its services and its database have moved
-to OPC's own cloud account, joining the infrastructure we consolidated there in
-[v2.7.0](../v270/platform_and_security).
+Its services and its database have moved to OPC's own cloud account, joining the infrastructure we
+consolidated there in [v2.7.0](../v270/platform_and_security).
 
 Having everything in one place, under the organisation that maintains it, makes Talent Catalog
 simpler to run, easier to secure and easier to account for.
@@ -61,6 +60,4 @@ when it starts, never stored in plain text. The process for adding one is docume
 
 ## 🚀 What's Next
 
-The services that used to run in TBB's cloud accounts have all moved. Next, we'll complete the
-retirement of those legacy TBB accounts, once the last of the data that still lives there has
-been migrated.
+Next, we'll retire the legacy TBB accounts once the last of their data has been migrated.

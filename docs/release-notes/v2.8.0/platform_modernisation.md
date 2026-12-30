@@ -17,8 +17,8 @@ sass:
 </div>
 
 Every part of Talent Catalog, from the three portals to the server, now runs on current,
-supported technology that keeps receiving security fixes, and is easier for contributors to work
-on.
+supported technology that keeps receiving security fixes. It's also easier for contributors to
+work on.
 
 <div class="card-image-container">
     <img class="card-image"
@@ -33,10 +33,10 @@ on.
 
 **Angular 17.3 → 22.2, TypeScript 5.2 → 6.0**
 
-The admin, candidate and public portals have all been upgraded from Angular 17.3, which is no
-longer supported, to Angular 22.2. The portals were upgraded portal by portal, one major version
-at a time, testing at every step. Alongside Angular, the libraries the portals depend on were
-brought up to matching versions, and obsolete tooling was removed.
+The admin, candidate and public portals have moved from the unsupported Angular 17.3 to 22.2. We
+upgraded them one portal and one major version at a time, testing at every step. Alongside
+Angular, the libraries the portals depend on were brought up to matching versions, and obsolete
+tooling was removed.
 
 The upgrade also removed the known security vulnerabilities in the Angular framework and its build
 tools. See the
@@ -48,8 +48,8 @@ tools. See the
 
 The Talent Catalog server has moved to Spring Boot 4, the current major version, which brings with
 it new major versions of Spring Framework, Spring Security, Spring Batch and Hibernate. We first
-moved to the final Spring Boot 3 release and removed the known blockers, so that the move to
-version 4 itself could be tested against a stable starting point.
+moved to the final Spring Boot 3 release and removed the known blockers, giving the move to
+version 4 a stable starting point.
 
 The migration was checked carefully at each stage, with new regression tests comparing behaviour
 before and after, and a rehearsed deployment and rollback. The runtime is unchanged: the server

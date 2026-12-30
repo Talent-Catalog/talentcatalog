@@ -40,16 +40,14 @@ Our compliance tracking continuously tests our systems and processes against rec
 standards. Since the last release, our compliance score has risen by 30 percentage points, to
 70%. We aim to pass 85% by the next release, and to be fully audit-ready in 2027.
 
-The sections below describe the work behind that number.
-
 ## 🚨 Monitoring and Response
 
 - **Alarms on key production resources.** CloudWatch alarms now watch the load balancer, the
   database and our Lambda functions, and send email notifications to the team, so problems are
   spotted and dealt with quickly.
 - **Security issues with clear priorities, owners and response times.** Every security issue is
-  now tracked in one place, with a priority defined by its severity, a named owner and a deadline
-  for fixing it that matches our Operations Security Policy. See
+  now tracked in one place, with a priority based on severity, a named owner and a fix deadline in
+  line with our Operations Security Policy. See
   [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/007-security-issue-tracking.md).
 
 ## 🔑 Identity and Access
@@ -76,9 +74,9 @@ The sections below describe the work behind that number.
      Neither has a merged PR on staging; TC-1577's branch is still open. -->
 
 - **GitHub organisation and repositories hardened**, tightening who can change our code and how.
-- **Vulnerable dependencies resolved.** All critical and high-severity alerts for the third-party
-  software we depend on have been resolved. Medium and low-severity alerts have been resolved
-  too, and ongoing triage is set up so new alerts are dealt with promptly.
+- **Vulnerable dependencies resolved.** All critical and high-severity alerts in the third-party
+  software we depend on are resolved, along with medium and low ones, and ongoing triage catches
+  new alerts promptly.
 - **High-severity code scanning alerts resolved** across the Talent Catalog code.
 - **A standard approach to scanning.** We've agreed how we scan our own code and our dependencies
   for security problems, focusing on the tools we already use and acting on what they find. See
