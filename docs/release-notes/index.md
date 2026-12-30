@@ -12,6 +12,18 @@ Check out the newest features and enhancements.
 Each release is listed below with its key features. Follow the version link for the full release
 notes, or a feature link for more detail on that feature.
 
+## [Version 2.8.0](v2.8.0/index.md) – 8 Jan 2027
+
+- [A New Home on OPC Infrastructure](v2.8.0/opc_infrastructure.md): Talent Catalog now runs
+  entirely on Open Pathway Collective infrastructure, with no downtime and nothing for users to
+  change
+- [Stronger Security and Compliance](v2.8.0/security_and_compliance.md): a 30-point rise in our
+  compliance score to 70%, with better monitoring, access control and dependency hygiene
+- [A Modernised Platform](v2.8.0/platform_modernisation.md): Angular 22, Spring Boot 4, Vitest
+  and a large clean-up of unused code and dependencies
+- [Performance Regression Testing](v2.8.0/performance_regression_testing.md): every staging
+  deployment now measures key journeys and builds a performance baseline
+
 ## [Version 2.7.0](v2.7.0/index.md) – 16 Oct 2026
 
 - [Match Explanations](v2.7.0/match_explanations.md): an AI-generated summary of why a candidate fits
