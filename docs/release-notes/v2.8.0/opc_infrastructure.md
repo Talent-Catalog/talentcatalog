@@ -1,0 +1,62 @@
+---
+permalink: v280/opc_infrastructure.html
+title: A New Home on OPC Infrastructure
+description: Talent Catalog now runs entirely on Open Pathway Collective infrastructure
+sass:
+  style: compressed
+---
+
+# A New Home on OPC Infrastructure
+
+<div class="card-image-container">
+    <img class="card-image"
+         src="../release-notes/v2.8.0/images/OpcInfrastructure.png"
+         alt="New home. Same address. Same login. Talent Catalog's application and database, API
+              and skills extraction service now in the Open Pathway Collective cloud, at
+              tctalent.org, api.tctalent.org and skills.tctalent.org, with the Talent Beyond
+              Boundaries account retiring. No downtime, nothing to change."
+    >
+</div>
+
+Talent Catalog was created by Talent Beyond Boundaries (TBB) and is now maintained by Open Pathway
+Collective (OPC). Over the last few releases we've been moving it, piece by piece, onto OPC's own
+infrastructure. With this release, that move is complete.
+
+## 🏠 A New Home
+
+Talent Catalog's services and its database have moved to OPC's own cloud account, joining the infrastructure we
+consolidated there in [v2.7.0](../v270/platform_and_security).
+
+Having everything in one place, under the organisation that maintains it, makes Talent Catalog
+simpler to run, easier to secure and easier to account for.
+
+## ✅ No Downtime, Nothing to Do
+
+The move happened without any downtime. The address is still **tctalent.org**, and users,
+partners and candidates don't need to change anything: bookmarks, links and sign-ins all work
+exactly as before.
+
+## 📦 What Moved
+
+<div class="card-image-container">
+    <img class="card-image"
+         src="../release-notes/v2.8.0/images/OpcMigrationOverview.png"
+         alt="Three services moved from TBB to OPC: the application and database (tctalent.org), the
+              API (api.tctalent.org) and skills extraction (skills.tctalent.org). Same addresses, no
+              downtime."
+    >
+</div>
+
+- **The Talent Catalog application and its database**, holding candidate and user records.
+- **The Talent Catalog API**, used by partner services to work with Talent Catalog data.
+- **The skills extraction service**, which powers skill-aware AI matching.
+- **Their web addresses**, so tctalent.org and its related addresses now point to the new home.
+
+## 🔐 Secrets Kept Safer
+
+Passwords and keys the application needs are now held in secure parameter storage and read only
+when it starts, never stored in plain text. The process for adding one is documented.
+
+## 🚀 What's Next
+
+Next, we'll retire the legacy TBB accounts once the last of their data has been migrated.

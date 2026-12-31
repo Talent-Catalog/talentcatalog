@@ -1,0 +1,92 @@
+---
+permalink: v280/security_and_compliance.html
+title: Stronger Security and Compliance
+description: A 30-point rise in our compliance score, and the work behind it
+sass:
+  style: compressed
+---
+
+# Stronger Security and Compliance
+
+<div class="card-image-container">
+    <img class="card-image"
+         src="../release-notes/v2.8.0/images/SecurityCompliance.png"
+         alt="Up 30 points. Stronger security. A compliance score ring at 70%, with tiles for
+              monitoring and alerts, identity and access, code and dependencies, and data
+              classification."
+    >
+</div>
+
+Partners, service providers and candidates trust us with sensitive information about refugees and
+other displaced people. This release brings a substantial step up in how we protect it, and in
+how well we can show that we do.
+
+## 🌍 Why It Matters Now
+
+Attacks on online services are in the news almost daily. Organisations and individuals that share 
+their data with us need confidence that it's well protected, and evidence they can check for 
+themselves.
+
+## 📈 Measurable Progress
+
+<div class="card-image-container">
+    <img class="card-image"
+         src="../release-notes/v2.8.0/images/ComplianceScoreProgress.png"
+         alt="Bar chart of our compliance score: 40% at v2.7.0, 70% at v2.8.0, up 30 points, and a
+              target of 85% or more for the next release. Goal: fully audit-ready in 2027."
+    >
+</div>
+
+Our compliance tracking continuously tests our systems and processes against ISO 27001, the 
+international standard for information security. Since the last release, our overall compliance 
+score has risen by 30 percentage points, to 70%. We aim to pass 85% by the next release, and to be 
+fully audit-ready in 2027.
+
+## 🚨 Monitoring and Response
+
+- **Alarms on key production resources.** CloudWatch alarms now watch the load balancer, the
+  database and our Lambda functions, and send email notifications to the team, so problems are
+  spotted and dealt with quickly.
+- **Security issues with clear priorities, owners and response times.** Every security issue is
+  now tracked in one place, with a priority based on severity, a named owner and a fix deadline in
+  line with our Operations Security Policy. See
+  [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/007-security-issue-tracking.md).
+
+## 🔑 Identity and Access
+
+- **Identity hygiene across our cloud accounts.** Multi-factor authentication (MFA) is required,
+  a strong password policy is in place, permissions are granted through roles rather than
+  attached directly to individual users, inactive users have been removed, and accounts are
+  reviewed regularly. 2-Step Verification is now required for our Google Workspace accounts too.
+- **Long-lived access keys rotated or retired.** The few legacy credentials still needed for TBB
+  data are switched on only where required.
+- **Evidence of access reviews.** We now record each review of who can access our cloud
+  infrastructure, so we can show it's been done.
+
+## 🧩 Code and Dependencies
+
+- **GitHub organisation and repositories hardened**, tightening who can change our code and how.
+- **Vulnerable dependencies resolved.** All critical and high-severity alerts in the third-party
+  software we depend on are resolved, along with medium and low ones, and ongoing triage catches
+  new alerts promptly.
+- **High-severity code scanning alerts resolved** across the Talent Catalog code.
+- **A standard approach to scanning.** We've agreed how we scan our own code and our dependencies
+  for security problems, focusing on the tools we already use and acting on what they find. See
+  [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/009-security-scanning-tools.md).
+
+## 🗺️ Knowing Where Data Lives
+
+In [v2.7.0](../v270/platform_and_security) we introduced a **Data Inventory Map**, classifying
+where user data is held across the platform. Those classifications are recorded in our
+infrastructure, so they moved with the data to its new home.
+
+## 🛠️ Keeping Software Supported
+
+Software that is no longer supported stops receiving security fixes. This release moves the whole
+platform onto current, supported versions, which removes that risk. See
+[A Modernised Platform](./platform_modernisation) for the details.
+
+## 🚀 What's Next
+
+- **Pushing past 85% compliance** by the next release.
+- **Full audit readiness** in 2027.

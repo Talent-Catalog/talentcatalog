@@ -1,7 +1,7 @@
-# ADR 009: Security Scanning Tools — Not Adopting Checkov or Semgrep
+# ADR 009: Security Scanning Tools
 
 **Date:** 2026-12-02
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
