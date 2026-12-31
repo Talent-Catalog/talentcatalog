@@ -35,8 +35,8 @@ work on.
 
 **Angular 17.3 → 22.2, TypeScript 5.2 → 6.0**
 
-The admin, candidate and public portals have moved from the unsupported Angular 17.3 to 22.2. We
-upgraded them one portal and one major version at a time, testing at every step. Alongside
+The admin, candidate and public portals have moved from the no longer supported Angular 17.3 to 
+22.2. We upgraded them one portal and one major version at a time, testing at every step. Alongside
 Angular, the libraries the portals depend on were brought up to matching versions, and obsolete
 tooling was removed.
 
