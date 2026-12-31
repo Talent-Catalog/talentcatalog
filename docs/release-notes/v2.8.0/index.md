@@ -95,7 +95,7 @@ this release gives us a solid base for what comes next.
   searching aren't overwritten when the job description changes. If you've edited the
   requirements, a message prompts you to run or save the search to see updated explanations.
 * Want a quick overview of the Global Refugee Network? Watch this
-  [short demo video](GRN_VIDEO_LINK_TBD).
+  [short demo video](https://www.youtube.com/watch?v=DwlGMrMnw_0).
 
 # Data Improvements
 
