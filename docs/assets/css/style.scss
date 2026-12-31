@@ -20,7 +20,9 @@ body {
 }
 
 .page-header {
-  background-color: #F2F4F4;
+  background-color: #F5F7FD;
+  border-bottom: 4px solid transparent;
+  border-image: linear-gradient(90deg, #1D4ED8 0%, #6457F0 45%, #17B6C4 100%) 1;
   text-align: center;
   color: #64748B;
   background-image: none;
@@ -52,12 +54,15 @@ body {
 }
 
 .project-name {
+  color: #0B1437;
+  font-weight: 600;
   font-size: 1.75rem;
   font-family: "Source Serif 4", serif;
   text-align: right;
 }
 
 .project-tagline {
+  color: #4C5677;
   font-size: 1.25rem;
   font-family: sans-serif;
   margin-bottom: 0;
@@ -78,7 +83,9 @@ body {
 
 .btn.btn-sm {
   padding: 4px 10px;
-  background-color: #D9D9D9;
+  background-color: #2453E0;
+  color: #FFFFFF;
+  font-weight: 600;
 }
 
 .main-content h1, .main-content h2, .main-content h3, .main-content h4, .main-content h5, .main-content h6 {
@@ -125,7 +132,7 @@ a:hover .card-description {
 }
 
 a:hover .btn-sm {
-    background-color: #0084D1;
+    background-color: #1A3BB0;
 }
 
 a {
