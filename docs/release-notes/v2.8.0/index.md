@@ -140,12 +140,12 @@ this release gives us a solid base for what comes next.
   removed once data migration finishes.
 
 Full details are in the
-[Spring Boot 4 migration report](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/reports/TC-1189-spring-boot-4-migration-report.md).
+[Spring Boot 4 migration report](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/reports/TC-1189-spring-boot-4-migration-report.md).
 
 ## Test Coverage
 
 * Admin, candidate and public portal unit tests have moved from Karma/Jasmine to Vitest, with a
-  [migration guide](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/developer/testing/karma-jasmine-to-vitest.md).
+  [migration guide](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/developer/testing/karma-jasmine-to-vitest.md).
 * New integration tests for ShedLock-protected scheduled jobs.
 * A token compatibility test makes sure sign-in tokens stay valid across jjwt upgrades.
 * The API JSON compatibility test is re-enabled in CI, with a timezone-dependent failure fixed.
@@ -183,17 +183,17 @@ Full details are in the
 
 ## New Tools and Standards
 
-* [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/007-security-issue-tracking.md):
+* [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/007-security-issue-tracking.md):
   security issue tracking, with priorities and SLAs aligned with the Operations Security Policy.
-* [ADR 008](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/008-documentation-structure.md):
+* [ADR 008](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/008-documentation-structure.md):
   a structured approach to documentation. Everything now lives under `docs/`: release notes in
   `release-notes/` (the only part published to GitHub Pages), contributor guides in `developer/`,
   architecture decision records in `decisions/`, operational procedures in `ops/`, and one-off
   reports in `reports/`. The [release notes index](./release_notes) now lists each release's
   features as one-line links.
-* [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/009-security-scanning-tools.md):
+* [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/009-security-scanning-tools.md):
   standardising our approach to static code and dependency scanning.
-* [ADR 002 addenda](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/002-vanta-aws-terraform.md):
+* [ADR 002 addenda](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/002-vanta-aws-terraform.md):
   CloudWatch alarms and SNS notifications for production resources, and the IAM password policy
   with TBB account decommissioning.
 

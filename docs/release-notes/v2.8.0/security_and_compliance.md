@@ -48,7 +48,7 @@ standards. Since the last release, our compliance score has risen by 30 percenta
 - **Security issues with clear priorities, owners and response times.** Every security issue is
   now tracked in one place, with a priority based on severity, a named owner and a fix deadline in
   line with our Operations Security Policy. See
-  [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/007-security-issue-tracking.md).
+  [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/007-security-issue-tracking.md).
 
 ## 🔑 Identity and Access
 
@@ -70,7 +70,7 @@ standards. Since the last release, our compliance score has risen by 30 percenta
 - **High-severity code scanning alerts resolved** across the Talent Catalog code.
 - **A standard approach to scanning.** We've agreed how we scan our own code and our dependencies
   for security problems, focusing on the tools we already use and acting on what they find. See
-  [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/decisions/009-security-scanning-tools.md).
+  [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/009-security-scanning-tools.md).
 
 ## 🗺️ Knowing Where Data Lives
 

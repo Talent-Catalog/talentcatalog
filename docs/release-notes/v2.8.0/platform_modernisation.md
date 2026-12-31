@@ -42,7 +42,7 @@ tooling was removed.
 
 The upgrade also removed the known security vulnerabilities in the Angular framework and its build
 tools. See the
-[Angular upgrade report](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/reports/TC-1579-final-angular-upgrade-report.md).
+[Angular upgrade report](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/reports/TC-1579-final-angular-upgrade-report.md).
 
 ## 🍃 Spring Boot
 
@@ -56,7 +56,7 @@ version 4 a stable starting point.
 The migration was checked carefully at each stage, with new regression tests comparing behaviour
 before and after, and a rehearsed deployment and rollback. The runtime is unchanged: the server
 still runs on Java 17. See the
-[Spring Boot 4 migration report](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/reports/TC-1189-spring-boot-4-migration-report.md).
+[Spring Boot 4 migration report](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/reports/TC-1189-spring-boot-4-migration-report.md).
 
 ## 🧪 Unit Tests: Karma/Jasmine → Vitest
 
@@ -66,7 +66,7 @@ Karma, the test runner the portals used for their unit tests, is deprecated. The
 three portals now run on Vitest, a modern, actively maintained test runner, and keep the coverage
 reporting they had before. A migration guide explains what changed and how to write and run tests
 now. See the
-[Karma/Jasmine to Vitest guide](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/developer/testing/karma-jasmine-to-vitest.md).
+[Karma/Jasmine to Vitest guide](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/developer/testing/karma-jasmine-to-vitest.md).
 
 ## 🎭 End-to-End Tests: Protractor Retired
 
@@ -76,7 +76,7 @@ Protractor, the end-to-end testing tool originally set up in all three portals, 
 deprecated for some time. It has now been removed. Playwright is our standard for end-to-end
 testing: the candidate portal already uses it, and the old admin portal scenarios will be
 rebuilt in Playwright. See the
-[Protractor to Playwright guide](https://github.com/Talent-Catalog/talentcatalog/blob/master/docs/developer/testing/legacy-protractor-to-playwright.md).
+[Protractor to Playwright guide](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/developer/testing/legacy-protractor-to-playwright.md).
 
 ## 🎨 Sass Modules
 

@@ -58,7 +58,7 @@ staging, where they're harmless, before they reach production.
   reachable over secure connections. The test pipeline can add new results and update the
   baseline, but never overwrite existing results.
 - The standard result format is documented in the
-  [performance result README](https://github.com/Talent-Catalog/talentcatalog/blob/master/performance-tests/result-schema/README.md).
+  [performance result README](https://github.com/Talent-Catalog/talentcatalog/blob/staging/performance-tests/result-schema/README.md).
 
 ## 🚀 What's Next
 
