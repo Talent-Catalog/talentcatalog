@@ -69,9 +69,9 @@ this release gives us a solid base for what comes next.
     <div class="card-body">
       <div class="card-title">Performance Regression Testing</div>
       <div class="card-description">
-        Every staging deployment now checks that the right version is live, then times four key
-        journeys through the admin portal. Results from healthy runs are stored securely and
-        build a performance baseline, so slowdowns can be caught before they reach production.
+        Every change we make is now automatically checked for speed before it reaches you. We 
+        time the pages you use most, such as candidate search, jobs and saved searches, and keep 
+        a record of how fast they normally are, so we can catch any slowdown early.
       </div>
       <div class="card-footer">
         <button class="btn btn-sm">Learn more</button>
@@ -81,25 +81,21 @@ this release gives us a solid base for what comes next.
 
 </div>
 
-# UI / UX Enhancements
-
-* In AI matching, a search linked to a job now shows **Linked to job** with the job's name. On an
-  unsaved search, a new ✕ button unlinks the job, and the search keeps its requirements.
-* The admin portal's loading indicator is now lighter and sharper.
-
 # General Improvements
 
 * AI matching and match explanations now work without a job. Saved searches keep their own
-  requirements, and lists pick up the requirements of the search they were saved from.
+  matching requirements, and lists pick up the requirements of the search they were saved from.
 * Searches and lists for the same job share its requirements, and refinements you make while
   searching aren't overwritten when the job description changes. If you've edited the
   requirements, a message prompts you to run or save the search to see updated explanations.
 * Want a quick overview of the Global Refugee Network? Watch this
   [short demo video](https://www.youtube.com/watch?v=DwlGMrMnw_0).
 
-# Data Improvements
+# UI / UX Enhancements
 
-* Moldova has been added to the country list.
+* In AI matching, a search linked to a job now shows **Linked to job** with the job's name. On an
+  unsaved search, a new ✕ button unlinks the job, and the search keeps its requirements.
+* The admin portal's loading indicator is now lighter and sharper.
 
 # Performance Improvements
 
@@ -122,6 +118,10 @@ this release gives us a solid base for what comes next.
 * Downloading a generated CV as PDF or Word no longer fails with an error when the CV contains
   formatting such as non-breaking spaces or line breaks. (Released as a hotfix on 6 Nov.)
 * Uploading files to Salesforce now sends a valid content-type header.
+
+# Data Improvements
+
+* Moldova has been added to the country list.
 
 # Developer Notes
 
@@ -174,8 +174,7 @@ Full details are in the
 ## Cloud Enhancements
 
 * Production services and the database have migrated to the OPC AWS account. The main, API and
-  skills services are now served at `tctalent.org`, `api.tctalent.org` and `skills.tctalent.org`,
-  with matching changes in tc-api and tc-skills-extraction-service.
+  skills services continue to be served at `tctalent.org`, `api.tctalent.org` and `skills.tctalent.org`.
 * SSM parameters are injected into the ECS task by reference, with the process for adding a
   parameter documented in the Terraform configuration.
 * A secured S3 bucket (encrypted, versioned, private and HTTPS-only) now holds staging
@@ -184,7 +183,7 @@ Full details are in the
 ## New Tools and Standards
 
 * [ADR 007](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/007-security-issue-tracking.md):
-  security issue tracking, with priorities and SLAs aligned with the Operations Security Policy.
+  security issue tracking, with priorities and SLAs aligned with our Operations Security Policy.
 * [ADR 008](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/008-documentation-structure.md):
   a structured approach to documentation. Everything now lives under `docs/`: release notes in
   `release-notes/` (the only part published to GitHub Pages), contributor guides in `developer/`,
@@ -192,15 +191,17 @@ Full details are in the
   reports in `reports/`. The [release notes index](./release_notes) now lists each release's
   features as one-line links.
 * [ADR 009](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/009-security-scanning-tools.md):
-  standardising our approach to static code and dependency scanning.
+  standardising our approach to static code and dependency security scanning.
 * [ADR 002 addenda](https://github.com/Talent-Catalog/talentcatalog/blob/staging/docs/decisions/002-vanta-aws-terraform.md):
-  CloudWatch alarms and SNS notifications for production resources, and the IAM password policy
-  with TBB account decommissioning.
+  CloudWatch alarms and SNS notifications for production resources, IAM password policy, and TBB 
+  account decommissioning.
 
 # What's Next
 
 Looking ahead to v2.9.0, we're working on:
 
+- **Verify+ pilot**, now agreed with UNHCR's technology and protection directors, bringing
+  [refugee ID card scanning](./v260/refugee_id_card_scanning) to GRN candidates.
 - **OAuth sign-in** with major identity providers.
 - **GRN admin portal readiness**, preparing the admin portal for the Global Refugee Network.
 - **The TC Redesign Programme**, focusing on the search experience and performance.
