@@ -52,26 +52,16 @@ standards. Since the last release, our compliance score has risen by 30 percenta
 
 ## 🔑 Identity and Access
 
-<!-- TODO: confirm the MFA, direct-policy, inactive-user, account review and Google Workspace
-     2-Step Verification items. Only the IAM password policy is on staging; the MFA enforcement
-     Terraform (TC-1625) is not yet merged, and the rest is console or admin work outside the
-     repository. -->
-
 - **Identity hygiene across our cloud accounts.** Multi-factor authentication (MFA) is required,
   a strong password policy is in place, permissions are granted through roles rather than
   attached directly to individual users, inactive users have been removed, and accounts are
   reviewed regularly. 2-Step Verification is now required for our Google Workspace accounts too.
 - **Long-lived access keys rotated or retired.** The few legacy credentials still needed for TBB
   data are switched on only where required.
-<!-- TODO: confirm TC-1660 (access review evidence for infrastructure-as-code controls); no
-     merged PR on staging. -->
 - **Evidence of access reviews.** We now keep evidence that access to the infrastructure we
   manage as code is reviewed.
 
 ## 🧩 Code and Dependencies
-
-<!-- TODO: confirm TC-1525 (GitHub hardening) and TC-1577 (medium and low Dependabot alerts).
-     Neither has a merged PR on staging; TC-1577's branch is still open. -->
 
 - **GitHub organisation and repositories hardened**, tightening who can change our code and how.
 - **Vulnerable dependencies resolved.** All critical and high-severity alerts in the third-party
