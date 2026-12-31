@@ -11,9 +11,9 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PerformanceRegressionTesting.png"
-         alt="Every change. Measured. Journey timings plotted run by run against a baseline band
-              from healthy runs, for four key journeys: candidate search, jobs, candidate details
-              and saved searches."
+         alt="Every change. Measured for performance. Journey timings plotted run by run against a
+              baseline band from healthy runs, for four key journeys: candidate search, jobs,
+              candidate details and saved searches."
     >
 </div>
 

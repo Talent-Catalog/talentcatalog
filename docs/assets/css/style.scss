@@ -20,8 +20,8 @@ body {
 }
 
 .page-header {
-  background-color: #F5F7FD;
-  border-bottom: 4px solid transparent;
+  background-color: #FFFFFF;
+  border-bottom: 2px solid transparent;
   border-image: linear-gradient(90deg, #1D4ED8 0%, #6457F0 45%, #17B6C4 100%) 1;
   text-align: center;
   color: #64748B;
@@ -55,7 +55,7 @@ body {
 
 .project-name {
   color: #0B1437;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 1.75rem;
   font-family: "Source Serif 4", serif;
   text-align: right;
@@ -63,6 +63,7 @@ body {
 
 .project-tagline {
   color: #4C5677;
+  opacity: 1;
   font-size: 1.25rem;
   font-family: sans-serif;
   margin-bottom: 0;
@@ -82,10 +83,14 @@ body {
 }
 
 .btn.btn-sm {
-  padding: 4px 10px;
-  background-color: #2453E0;
-  color: #FFFFFF;
+  background: none;
+  color: #2453E0;
+  padding: 0;
   font-weight: 600;
+}
+
+.btn.btn-sm::after {
+  content: " →";
 }
 
 .main-content h1, .main-content h2, .main-content h3, .main-content h4, .main-content h5, .main-content h6 {
@@ -115,7 +120,7 @@ body {
   background-color: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   text-decoration: none;
-  color: #0084D1;
+  color: #2453E0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -124,7 +129,7 @@ body {
 .card:hover {
   box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
   text-decoration: none;
-  border-bottom: 3px solid #0084D1;
+  border-bottom: 3px solid #2453E0;
 }
 
 a:hover .card-description {
@@ -132,11 +137,13 @@ a:hover .card-description {
 }
 
 a:hover .btn-sm {
-    background-color: #1A3BB0;
+  background: none;
+  color: #1A3BB0;
+  text-decoration: underline;
 }
 
 a {
-  color: #0084D1;
+  color: #2453E0;
   text-decoration: none;
 }
 
@@ -148,7 +155,7 @@ a {
   padding: 16px;
   background-color: #fff;
   text-decoration: none;
-  color: #0084D1;
+  color: #2453E0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -162,16 +169,22 @@ a {
   padding: 16px;
   background-color: #fff;
   text-decoration: none;
-  color: #0084D1;
+  color: #2453E0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .card-title {
+  color: #0B1437;
+  font-weight: 600;
   font-size: 1.35em;
   margin-bottom: 8px;
   font-family: sans-serif;
+}
+
+a.card:hover .card-title {
+  color: #2453E0;
 }
 
 .card-image {
@@ -220,9 +233,10 @@ a .card-description {
 
 .card-footer {
   font-size: 0.75em;
-  text-align: center;
+  text-align: left;
+  justify-content: flex-start;
   margin-top: 0.75em;
-  color: #0084D1;
+  color: #2453E0;
   flex-grow: 1;
 }
 
@@ -232,7 +246,7 @@ a .card-description {
 }
 
 .site-footer-owner a {
-  color: #0084D1;
+  color: #2453E0;
 }
 
 .no-shadow {
@@ -246,11 +260,18 @@ a .card-description {
     margin: 16px 0;
     box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
     text-decoration: none;
-    border-bottom: 3px solid #0084D1;
+    border-bottom: 3px solid #2453E0;
   }
 
   .btn.btn-sm {
-    background-color: #0084D1;
+    background: none;
+    display: inline-block;
+    width: auto;
+  }
+
+  .card-footer {
+    text-align: left;
+    justify-content: flex-start;
   }
 
   .site-footer {

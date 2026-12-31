@@ -11,7 +11,7 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/PlatformModernisation.png"
-         alt="Fully upgraded. Current. Supported. The admin, candidate and public portals on
+         alt="Fully upgraded. Ready for what's next. The admin, candidate and public portals on
               Angular 22, the server on Spring Boot 4 and jjwt 0.13, and tests and tooling on
               Vitest, Playwright and Sass modules. Retired: Angular 17, Spring Boot 3, Karma and
               Protractor."

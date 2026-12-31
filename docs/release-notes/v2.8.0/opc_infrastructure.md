@@ -11,10 +11,10 @@ sass:
 <div class="card-image-container">
     <img class="card-image"
          src="../release-notes/v2.8.0/images/OpcInfrastructure.png"
-         alt="New home. Same address. Talent Catalog's application and database, API and skills
-              extraction service now in the Open Pathway Collective cloud, at tctalent.org,
-              api.tctalent.org and skills.tctalent.org, with the Talent Beyond Boundaries account
-              retiring. No downtime, nothing to change."
+         alt="New home. Same address. Same login. Talent Catalog's application and database, API
+              and skills extraction service now in the Open Pathway Collective cloud, at
+              tctalent.org, api.tctalent.org and skills.tctalent.org, with the Talent Beyond
+              Boundaries account retiring. No downtime, nothing to change."
     >
 </div>
 
