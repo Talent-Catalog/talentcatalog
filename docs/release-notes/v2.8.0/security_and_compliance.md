@@ -23,8 +23,9 @@ how well we can show that we do.
 
 ## 🌍 Why It Matters Now
 
-Attacks on online services are in the news almost daily. Organisations that share refugees' data
-with us need to know it's well protected, and to be able to check.
+Attacks on online services are in the news almost daily. Organisations and individuals that share 
+their data with us need confidence that it's well protected, and evidence they can check for 
+themselves.
 
 ## 📈 Measurable Progress
 
@@ -36,9 +37,10 @@ with us need to know it's well protected, and to be able to check.
     >
 </div>
 
-Our compliance tracking continuously tests our systems and processes against recognised security
-standards. Since the last release, our compliance score has risen by 30 percentage points, to
-70%. We aim to pass 85% by the next release, and to be fully audit-ready in 2027.
+Our compliance tracking continuously tests our systems and processes against ISO 27001, the 
+international standard for information security. Since the last release, our overall compliance 
+score has risen by 30 percentage points, to 70%. We aim to pass 85% by the next release, and to be 
+fully audit-ready in 2027.
 
 ## 🚨 Monitoring and Response
 
@@ -58,8 +60,8 @@ standards. Since the last release, our compliance score has risen by 30 percenta
   reviewed regularly. 2-Step Verification is now required for our Google Workspace accounts too.
 - **Long-lived access keys rotated or retired.** The few legacy credentials still needed for TBB
   data are switched on only where required.
-- **Evidence of access reviews.** We now keep evidence that access to the infrastructure we
-  manage as code is reviewed.
+- **Evidence of access reviews.** We now record each review of who can access our cloud
+  infrastructure, so we can show it's been done.
 
 ## 🧩 Code and Dependencies
 
